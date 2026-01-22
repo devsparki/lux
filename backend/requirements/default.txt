@@ -287,7 +287,7 @@ gitdb==4.0.12
     # via gitpython
 gitpython==3.1.45
     # via braintrust
-google-api-core==2.28.1
+google-api-core==2.29.0
     # via
     #   google-api-python-client
     #   google-cloud-aiplatform

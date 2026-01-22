@@ -129,7 +129,7 @@ frozenlist==1.8.0
     #   aiosignal
 fsspec==2025.10.0
     # via huggingface-hub
-google-api-core==2.28.1
+google-api-core==2.29.0
     # via
     #   google-cloud-aiplatform
     #   google-cloud-bigquery
