@@ -52,7 +52,7 @@ brotli==1.2.0
     # via onyx
 cachetools==6.2.2
     # via google-auth
-celery==5.5.1
+celery==5.6.2
     # via sentry-sdk
 certifi==2025.11.12
     # via

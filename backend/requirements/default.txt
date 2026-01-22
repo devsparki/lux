@@ -105,7 +105,7 @@ cachetools==6.2.2
     # via
     #   google-auth
     #   py-key-value-aio
-celery==5.5.1
+celery==5.6.2
     # via onyx
 certifi==2025.11.12
     # via
