@@ -2,7 +2,11 @@ import { cookies } from "next/headers";
 import { User } from "./types";
 import { buildUrl, UrlBuilder } from "./utilsSS";
 import { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
-import { AuthType, NEXT_PUBLIC_CLOUD_ENABLED } from "./constants";
+import {
+  AuthType,
+  NEXT_PUBLIC_CLOUD_ENABLED,
+  SERVER_SIDE_ONLY__AUTH_TYPE,
+} from "./constants";
 
 export interface AuthTypeMetadata {
   authType: AuthType;
@@ -14,48 +18,64 @@ export interface AuthTypeMetadata {
 }
 
 export const getAuthTypeMetadataSS = async (): Promise<AuthTypeMetadata> => {
-  const res = await fetch(buildUrl("/auth/type"));
-  if (!res.ok) {
-    throw new Error("Failed to fetch data");
-  }
+  try {
+    const res = await fetch(buildUrl("/auth/type"));
+    if (!res.ok) {
+      throw new Error("Failed to fetch data");
+    }
 
-  const data: {
-    auth_type: string;
-    requires_verification: boolean;
-    anonymous_user_enabled: boolean | null;
-    password_min_length: number;
-    has_users: boolean;
-  } = await res.json();
+    const data: {
+      auth_type: string;
+      requires_verification: boolean;
+      anonymous_user_enabled: boolean | null;
+      password_min_length: number;
+      has_users: boolean;
+    } = await res.json();
 
-  let authType: AuthType;
+    let authType: AuthType;
 
-  // Override fastapi users auth so we can use both
-  if (NEXT_PUBLIC_CLOUD_ENABLED) {
-    authType = AuthType.CLOUD;
-  } else {
-    authType = data.auth_type as AuthType;
-  }
+    // Override fastapi users auth so we can use both
+    if (NEXT_PUBLIC_CLOUD_ENABLED) {
+      authType = AuthType.CLOUD;
+    } else {
+      authType = data.auth_type as AuthType;
+    }
 
-  // for SAML / OIDC, we auto-redirect the user to the IdP when the user visits
-  // Onyx in an un-authenticated state
-  if (authType === AuthType.OIDC || authType === AuthType.SAML) {
+    // for SAML / OIDC, we auto-redirect the user to the IdP when the user visits
+    // Onyx in an un-authenticated state
+    if (authType === AuthType.OIDC || authType === AuthType.SAML) {
+      return {
+        authType,
+        autoRedirect: true,
+        requiresVerification: data.requires_verification,
+        anonymousUserEnabled: data.anonymous_user_enabled,
+        passwordMinLength: data.password_min_length,
+        hasUsers: data.has_users,
+      };
+    }
     return {
       authType,
-      autoRedirect: true,
+      autoRedirect: false,
       requiresVerification: data.requires_verification,
       anonymousUserEnabled: data.anonymous_user_enabled,
       passwordMinLength: data.password_min_length,
       hasUsers: data.has_users,
     };
+  } catch (error) {
+    console.warn("Auth metadata unavailable, falling back.", error);
+    const fallbackAuthType = NEXT_PUBLIC_CLOUD_ENABLED
+      ? AuthType.CLOUD
+      : SERVER_SIDE_ONLY__AUTH_TYPE;
+
+    return {
+      authType: fallbackAuthType,
+      autoRedirect: false,
+      requiresVerification: false,
+      anonymousUserEnabled: null,
+      passwordMinLength: 8,
+      hasUsers: false,
+    };
   }
-  return {
-    authType,
-    autoRedirect: false,
-    requiresVerification: data.requires_verification,
-    anonymousUserEnabled: data.anonymous_user_enabled,
-    passwordMinLength: data.password_min_length,
-    hasUsers: data.has_users,
-  };
 };
 
 export const getAuthDisabledSS = async (): Promise<boolean> => {

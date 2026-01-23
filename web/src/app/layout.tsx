@@ -50,11 +50,15 @@ export async function generateMetadata(): Promise<Metadata> {
   let logoLocation = buildClientUrl("/onyx.ico");
   let enterpriseSettings: EnterpriseSettings | null = null;
   if (SERVER_SIDE_ONLY__PAID_ENTERPRISE_FEATURES_ENABLED) {
-    enterpriseSettings = await (await fetchEnterpriseSettingsSS()).json();
-    logoLocation =
-      enterpriseSettings && enterpriseSettings.use_custom_logo
-        ? "/api/enterprise-settings/logo"
-        : buildClientUrl("/onyx.ico");
+    try {
+      enterpriseSettings = await (await fetchEnterpriseSettingsSS()).json();
+      logoLocation =
+        enterpriseSettings && enterpriseSettings.use_custom_logo
+          ? "/api/enterprise-settings/logo"
+          : buildClientUrl("/onyx.ico");
+    } catch (error) {
+      console.warn("Enterprise settings unavailable for metadata.", error);
+    }
   }
 
   return {
