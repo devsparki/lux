@@ -45,7 +45,7 @@ export function AnonymousUserPath({
       // Validate custom path
       if (!customPath || !customPath.trim()) {
         setPopup({
-          message: "Custom path cannot be empty",
+          message: "O caminho personalizado não pode estar vazio",
           type: "error",
         });
         return;
@@ -53,7 +53,8 @@ export function AnonymousUserPath({
 
       if (!/^[a-zA-Z0-9-]+$/.test(customPath)) {
         setPopup({
-          message: "Custom path can only contain letters, numbers, and hyphens",
+          message:
+            "O caminho personalizado só pode conter letras, números e hífens",
           type: "error",
         });
         return;
@@ -72,19 +73,20 @@ export function AnonymousUserPath({
       if (!response.ok) {
         const detail = await response.json();
         setPopup({
-          message: detail.detail || "Failed to update anonymous user path",
+          message:
+            detail.detail || "Falha ao atualizar o caminho de usuário anônimo",
           type: "error",
         });
         return;
       }
       mutate(); // Revalidate the SWR cache
       setPopup({
-        message: "Anonymous user path updated successfully!",
+        message: "Caminho de usuário anônimo atualizado com sucesso!",
         type: "success",
       });
     } catch (error) {
       setPopup({
-        message: `Failed to update anonymous user path: ${error}`,
+        message: `Falha ao atualizar o caminho de usuário anônimo: ${error}`,
         type: "error",
       });
       console.error("Error updating anonymous user path:", error);
@@ -95,11 +97,11 @@ export function AnonymousUserPath({
     <div className="max-w-xl">
       <Card gap={0}>
         <GeneralLayouts.Section alignItems="start" gap={0.5}>
-          <Text headingH3>Anonymous User Access</Text>
+          <Text headingH3>Acesso de usuário anônimo</Text>
           <Text secondaryBody text03>
-            Enable this to allow anonymous users to access all public connectors
-            in your workspace. Anonymous users will not be able to access
-            private or restricted content.
+            Ative para permitir que usuários anônimos acessem todos os
+            conectores públicos no seu workspace. Usuários anônimos não poderão
+            acessar conteúdo privado ou restrito.
           </Text>
         </GeneralLayouts.Section>
 
@@ -112,7 +114,7 @@ export function AnonymousUserPath({
                 {settings?.webDomain}/anonymous/
               </Text>
               <InputTypeIn
-                placeholder="your-custom-path"
+                placeholder="seu-caminho-personalizado"
                 value={customPath ?? anonymousUserPath ?? ""}
                 onChange={(e) => setCustomPath(e.target.value)}
                 showClearButton={false}
@@ -124,12 +126,12 @@ export function AnonymousUserPath({
               gap={0.5}
               justifyContent="start"
             >
-              <Button onClick={handleCustomPathUpdate}>Update Path</Button>
+              <Button onClick={handleCustomPathUpdate}>Atualizar caminho</Button>
               <CopyIconButton
                 getCopyText={() =>
                   `${settings?.webDomain}/anonymous/${anonymousUserPath ?? ""}`
                 }
-                tooltip="Copy invite link"
+                tooltip="Copiar link de convite"
                 secondary
               />
             </GeneralLayouts.Section>

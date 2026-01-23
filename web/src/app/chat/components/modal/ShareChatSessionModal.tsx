@@ -112,15 +112,16 @@ export default function ShareChatSessionModal({
 
       <ConfirmationModalLayout
         icon={SvgShare}
-        title="Share Chat"
+        title="Compartilhar chat"
         onClose={onClose}
-        submit={<Button onClick={onClose}>Share</Button>}
+        submit={<Button onClick={onClose}>Compartilhar</Button>}
       >
         {shareLink ? (
           <div>
             <Text>
-              This chat session is currently shared. Anyone in your team can
-              view the message history using the following link:
+              Esta sessão de chat está compartilhada no momento. Qualquer
+              pessoa da sua equipe pode ver o histórico de mensagens usando o
+              link abaixo:
             </Text>
 
             <div className="flex items-center mt-2">
@@ -142,7 +143,7 @@ export default function ShareChatSessionModal({
             <Separator />
 
             <Text className={cn("mb-4")}>
-              Click the button below to make the chat private again.
+              Clique no botão abaixo para tornar o chat privado novamente.
             </Text>
 
             <Button
@@ -154,19 +155,19 @@ export default function ShareChatSessionModal({
                     ChatSessionSharedStatus.Private
                   );
                 } else {
-                  alert("Failed to delete share link");
+                  alert("Falha ao excluir o link de compartilhamento");
                 }
               }}
               danger
             >
-              Delete Share Link
+              Excluir link de compartilhamento
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <Callout type="warning" title="Warning">
-              Please make sure that all content in this chat is safe to share
-              with the whole team.
+            <Callout type="warning" title="Aviso">
+              Certifique-se de que todo o conteúdo deste chat é seguro para
+              compartilhar com toda a equipe.
             </Callout>
             <Button
               leftIcon={SvgCopy}
@@ -176,7 +177,7 @@ export default function ShareChatSessionModal({
                 try {
                   const shareLink = await generateShareLink(chatSession.id);
                   if (!shareLink) {
-                    alert("Failed to generate share link");
+                    alert("Falha ao gerar link de compartilhamento");
                   } else {
                     setShareLink(shareLink);
                     updateCurrentChatSessionSharedStatus(
@@ -190,7 +191,7 @@ export default function ShareChatSessionModal({
               }}
               secondary
             >
-              Generate and Copy Share Link
+              Gerar e copiar link de compartilhamento
             </Button>
           </div>
         )}
@@ -200,14 +201,14 @@ export default function ShareChatSessionModal({
         <AdvancedOptionsToggle
           showAdvancedOptions={showAdvancedOptions}
           setShowAdvancedOptions={setShowAdvancedOptions}
-          title="Advanced Options"
+          title="Opções avançadas"
         />
 
         {showAdvancedOptions && (
           <div className="flex flex-col gap-2">
-            <Callout type="notice" title="Seed New Chat">
-              Generate a link to a new chat session with the same settings as
-              this chat (including the assistant and model).
+            <Callout type="notice" title="Iniciar novo chat">
+              Gere um link para uma nova sessão de chat com as mesmas
+              configurações deste chat (incluindo o assistente e o modelo).
             </Callout>
             <Button
               leftIcon={SvgCopy}
@@ -220,25 +221,25 @@ export default function ShareChatSessionModal({
                   );
                   if (!seedLink) {
                     setPopup({
-                      message: "Failed to generate seed link",
+                      message: "Falha ao gerar link de inicialização",
                       type: "error",
                     });
                   } else {
                     navigator.clipboard.writeText(seedLink);
                     copyAll(seedLink);
                     setPopup({
-                      message: "Link copied to clipboard!",
+                      message: "Link copiado para a área de transferência!",
                       type: "success",
                     });
                   }
                 } catch (e) {
                   console.error(e);
-                  alert("Failed to generate or copy link.");
+                  alert("Falha ao gerar ou copiar o link.");
                 }
               }}
               secondary
             >
-              Generate and Copy Seed Link
+              Gerar e copiar link de inicialização
             </Button>
           </div>
         )}
