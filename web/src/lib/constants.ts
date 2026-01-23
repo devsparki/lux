@@ -102,10 +102,10 @@ export const MAX_CHARACTERS_AGENT_DESCRIPTION = 500;
 export const MAX_STARTER_MESSAGES = 4;
 export const MAX_CHARACTERS_STARTER_MESSAGE = 200;
 export const STARTER_MESSAGES_EXAMPLES = [
-  "Give me an overview of some documents.",
-  "Find the latest sales report.",
-  "Compile a list of our engineering goals for this quarter.",
-  "Summarize my goals for today.",
+  "Me dê uma visão geral de alguns documentos.",
+  "Encontre o relatório de vendas mais recente.",
+  "Compile uma lista dos nossos objetivos de engenharia para este trimestre.",
+  "Resuma meus objetivos para hoje.",
 ];
 
 //Credential form data key constants
@@ -118,8 +118,8 @@ export const CREDENTIAL_JSON = "credential_json";
 
 export const MODAL_ROOT_ID = "modal-root";
 
-export const ANONYMOUS_USER_NAME = "Anonymous";
-export const UNNAMED_CHAT = "New Chat";
+export const ANONYMOUS_USER_NAME = "Anônimo";
+export const UNNAMED_CHAT = "Novo chat";
 
 export const DEFAULT_ASSISTANT_ID = 0;
 export const GENERAL_ASSISTANT_ID = -1;

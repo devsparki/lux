@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePopup } from "../admin/connectors/Popup";
 
 const ERROR_MESSAGES = {
-  Anonymous: "Your team does not have anonymous access enabled.",
+  Anonymous: "Sua equipe não tem acesso anônimo habilitado.",
 };
 
 export default function AuthErrorDisplay({
@@ -20,7 +20,7 @@ export default function AuthErrorDisplay({
       setPopup({
         message:
           ERROR_MESSAGES[error as keyof typeof ERROR_MESSAGES] ||
-          "An error occurred.",
+          "Ocorreu um erro.",
         type: "error",
       });
     }
