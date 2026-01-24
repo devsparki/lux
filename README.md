@@ -4,20 +4,20 @@
     <a href="https://www.onyx.app/?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme"> <img width="50%" src="https://github.com/onyx-dot-app/onyx/blob/logo/OnyxLogoCropped.jpg?raw=true" /></a>
 </h2>
 
-<p align="center">Open Source AI Platform</p>
+<p align="center">Plataforma de IA de Código Aberto</p>
 
 <p align="center">
     <a href="https://discord.gg/TDJ59cGV2X" target="_blank">
         <img src="https://img.shields.io/badge/discord-join-blue.svg?logo=discord&logoColor=white" alt="Discord" />
     </a>
     <a href="https://docs.onyx.app/?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme" target="_blank">
-        <img src="https://img.shields.io/badge/docs-view-blue" alt="Documentation" />
+        <img src="https://img.shields.io/badge/docs-view-blue" alt="Documentação" />
     </a>
     <a href="https://www.onyx.app/?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme" target="_blank">
-        <img src="https://img.shields.io/website?url=https://www.onyx.app&up_message=visit&up_color=blue" alt="Documentation" />
+        <img src="https://img.shields.io/website?url=https://www.onyx.app&up_message=visit&up_color=blue" alt="Documentação" />
     </a>
     <a href="https://github.com/onyx-dot-app/onyx/blob/main/LICENSE" target="_blank">
-        <img src="https://img.shields.io/static/v1?label=license&message=MIT&color=blue" alt="License" />
+        <img src="https://img.shields.io/static/v1?label=license&message=MIT&color=blue" alt="Licença" />
     </a>
 </p>
 
@@ -28,12 +28,12 @@
 </p>
 
 
-**[Onyx](https://www.onyx.app/?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme)** is a feature-rich, self-hostable Chat UI that works with any LLM. It is easy to deploy and can run in a completely airgapped environment.
+**[Onyx](https://www.onyx.app/?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme)** é uma interface de usuário de chat rica em recursos e auto-hospedável que funciona com qualquer LLM. É fácil de implantar e pode ser executado em um ambiente totalmente isolado.
 
-Onyx comes loaded with advanced features like Agents, Web Search, RAG, MCP, Deep Research, Connectors to 40+ knowledge sources, and more.
+Onyx vem carregado com recursos avançados como Agentes, Pesquisa na Web, RAG, MCP, Pesquisa Profunda, Conectores para mais de 40 fontes de conhecimento e muito mais.
 
 > [!TIP]
-> Run Onyx with one command (or see deployment section below):
+> Execute o Onyx com um comando (ou veja a seção de implantação abaixo):
 > ```
 > curl -fsSL https://raw.githubusercontent.com/onyx-dot-app/onyx/main/deployment/docker_compose/install.sh > install.sh && chmod +x install.sh && ./install.sh
 > ```
@@ -44,65 +44,65 @@ Onyx comes loaded with advanced features like Agents, Web Search, RAG, MCP, Deep
 
 
 
-## ⭐ Features
-- **🤖 Custom Agents:** Build AI Agents with unique instructions, knowledge and actions.
-- **🌍 Web Search:** Browse the web with Google PSE, Exa, and Serper as well as an in-house scraper or Firecrawl.
-- **🔍 RAG:** Best in class hybrid-search + knowledge graph for uploaded files and ingested documents from connectors. 
-- **🔄 Connectors:** Pull knowledge, metadata, and access information from over 40 applications.
-- **🔬 Deep Research:** Get in depth answers with an agentic multi-step search.
-- **▶️ Actions & MCP:** Give AI Agents the ability to interact with external systems.
-- **💻 Code Interpreter:** Execute code to analyze data, render graphs and create files.
-- **🎨 Image Generation:** Generate images based on user prompts.
-- **👥 Collaboration:** Chat sharing, feedback gathering, user management, usage analytics, and more.
+## ⭐ Recursos
+- **🤖 Agentes Personalizados:** Crie Agentes de IA com instruções, conhecimento e ações exclusivos.
+- **🌍 Pesquisa na Web:** Navegue na web com Google PSE, Exa e Serper, bem como um scraper interno ou Firecrawl.
+- **🔍 RAG:** O melhor em pesquisa híbrida + gráfico de conhecimento para arquivos carregados e documentos ingeridos de conectores.
+- **🔄 Conectores:** Extraia conhecimento, metadados e informações de acesso de mais de 40 aplicativos.
+- **🔬 Pesquisa Profunda:** Obtenha respostas detalhadas com uma pesquisa multi-etapas agentic.
+- **▶️ Ações & MCP:** Dê aos Agentes de IA a capacidade de interagir com sistemas externos.
+- **💻 Interpretador de Código:** Execute código para analisar dados, renderizar gráficos e criar arquivos.
+- **🎨 Geração de Imagem:** Gere imagens com base em prompts do usuário.
+- **👥 Colaboração:** Compartilhamento de chat, coleta de feedback, gerenciamento de usuários, análise de uso e muito mais.
 
-Onyx works with all LLMs (like OpenAI, Anthropic, Gemini, etc.) and self-hosted LLMs (like Ollama, vLLM, etc.)
+Onyx funciona com todos os LLMs (como OpenAI, Anthropic, Gemini, etc.) e LLMs auto-hospedados (como Ollama, vLLM, etc.)
 
-To learn more about the features, check out our [documentation](https://docs.onyx.app/welcome?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme)!
-
-
-
-## 🚀 Deployment
-Onyx supports deployments in Docker, Kubernetes, Terraform, along with guides for major cloud providers.
-
-See guides below:
-- [Docker](https://docs.onyx.app/deployment/local/docker?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) or [Quickstart](https://docs.onyx.app/deployment/getting_started/quickstart?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) (best for most users)
-- [Kubernetes](https://docs.onyx.app/deployment/local/kubernetes?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) (best for large teams)
-- [Terraform](https://docs.onyx.app/deployment/local/terraform?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) (best for teams already using Terraform)
-- Cloud specific guides (best if specifically using [AWS EKS](https://docs.onyx.app/deployment/cloud/aws/eks?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme), [Azure VMs](https://docs.onyx.app/deployment/cloud/azure?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme), etc.)
-
-> [!TIP]  
-> **To try Onyx for free without deploying, check out [Onyx Cloud](https://cloud.onyx.app/signup?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme)**.
+Para saber mais sobre os recursos, confira nossa [documentação](https://docs.onyx.app/welcome?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme)!
 
 
 
-## 🔍 Other Notable Benefits
-Onyx is built for teams of all sizes, from individual users to the largest global enterprises.
+## 🚀 Implantação
+Onyx suporta implantações em Docker, Kubernetes, Terraform, juntamente com guias para os principais provedores de nuvem.
 
-- **Enterprise Search**: far more than simple RAG, Onyx has custom indexing and retrieval that remains performant and accurate for scales of up to tens of millions of documents.
-- **Security**: SSO (OIDC/SAML/OAuth2), RBAC, encryption of credentials, etc.
-- **Management UI**: different user roles such as basic, curator, and admin.
-- **Document Permissioning**: mirrors user access from external apps for RAG use cases.
+Veja os guias abaixo:
+- [Docker](https://docs.onyx.app/deployment/local/docker?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) ou [Início Rápido](https://docs.onyx.app/deployment/getting_started/quickstart?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) (melhor para a maioria dos usuários)
+- [Kubernetes](https://docs.onyx.app/deployment/local/kubernetes?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) (melhor para grandes equipes)
+- [Terraform](https://docs.onyx.app/deployment/local/terraform?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme) (melhor para equipes que já usam Terraform)
+- Guias específicos da nuvem (melhor se estiver usando especificamente [AWS EKS](https://docs.onyx.app/deployment/cloud/aws/eks?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme), [Azure VMs](https://docs.onyx.app/deployment/cloud/azure?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme), etc.)
+
+> [!TIP]
+> **Para experimentar o Onyx gratuitamente sem implantar, confira o [Onyx Cloud](https://cloud.onyx.app/signup?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme)**.
+
+
+
+## 🔍 Outros Benefícios Notáveis
+Onyx é construído para equipes de todos os tamanhos, desde usuários individuais até as maiores empresas globais.
+
+- **Pesquisa Empresarial**: muito mais do que simples RAG, o Onyx possui indexação e recuperação personalizadas que permanecem eficientes e precisas para escalas de até dezenas de milhões de documentos.
+- **Segurança**: SSO (OIDC/SAML/OAuth2), RBAC, criptografia de credenciais, etc.
+- **Interface de Usuário de Gerenciamento**: diferentes funções de usuário, como básico, curador e administrador.
+- **Permissão de Documento**: espelha o acesso do usuário de aplicativos externos para casos de uso de RAG.
 
 
 
 ## 🚧 Roadmap
-To see ongoing and upcoming projects, check out our [roadmap](https://github.com/orgs/onyx-dot-app/projects/2)!
+Para ver projetos em andamento e futuros, confira nosso [roadmap](https://github.com/orgs/onyx-dot-app/projects/2)!
 
 
 
-## 📚 Licensing
-There are two editions of Onyx:
+## 📚 Licenciamento
+Existem duas edições do Onyx:
 
-- Onyx Community Edition (CE) is available freely under the MIT license.
-- Onyx Enterprise Edition (EE) includes extra features that are primarily useful for larger organizations.
-For feature details, check out [our website](https://www.onyx.app/pricing?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme).
-
-
-
-## 👪 Community
-Join our open source community on **[Discord](https://discord.gg/TDJ59cGV2X)**!
+- Onyx Community Edition (CE) está disponível gratuitamente sob a licença MIT.
+- Onyx Enterprise Edition (EE) inclui recursos extras que são principalmente úteis para organizações maiores.
+Para detalhes dos recursos, confira [nosso site](https://www.onyx.app/pricing?utm_source=onyx_repo&utm_medium=github&utm_campaign=readme).
 
 
 
-## 💡 Contributing
-Looking to contribute? Please check out the [Contribution Guide](CONTRIBUTING.md) for more details.
+## 👪 Comunidade
+Junte-se à nossa comunidade de código aberto no **[Discord](https://discord.gg/TDJ59cGV2X)**!
+
+
+
+## 💡 Contribuindo
+Quer contribuir? Consulte o [Guia de Contribuição](CONTRIBUTING.md) para obter mais detalhes.

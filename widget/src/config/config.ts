@@ -1,8 +1,8 @@
 import { WidgetConfig } from "@/types/widget-types";
 
 /**
- * Resolve widget configuration from attributes and environment variables
- * Priority: attributes > environment variables > defaults
+ * Resolve a configuração do widget a partir de atributos e variáveis de ambiente
+ * Prioridade: atributos > variáveis de ambiente > padrões
  */
 export function resolveConfig(attributes: Partial<WidgetConfig>): WidgetConfig {
   const config = {
@@ -13,7 +13,7 @@ export function resolveConfig(attributes: Partial<WidgetConfig>): WidgetConfig {
     primaryColor: attributes.primaryColor,
     backgroundColor: attributes.backgroundColor,
     textColor: attributes.textColor,
-    agentName: attributes.agentName || "Assistant",
+    agentName: attributes.agentName || "Assistente",
     logo: attributes.logo,
     mode: attributes.mode || "launcher",
     includeCitations: attributes.includeCitations ?? false,
@@ -21,7 +21,7 @@ export function resolveConfig(attributes: Partial<WidgetConfig>): WidgetConfig {
 
   if (!config.backendUrl || !config.apiKey) {
     throw new Error(
-      "backendUrl and apiKey are required for the widget to function",
+      "backendUrl e apiKey são obrigatórios para o widget funcionar",
     );
   }
 

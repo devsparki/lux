@@ -1,26 +1,26 @@
 /**
- * Widget-specific types
+ * Tipos específicos do widget
  */
 
 export interface WidgetConfig {
-  // Required
+  // Obrigatório
   backendUrl: string;
   apiKey: string;
 
-  // Optional - Assistant
+  // Opcional - Assistente
   agentId?: number;
   agentName?: string;
   logo?: string;
 
-  // Optional - Customization
+  // Opcional - Customização
   primaryColor?: string;
   backgroundColor?: string;
   textColor?: string;
 
-  // Optional - Display
+  // Opcional - Exibição
   mode?: "launcher" | "inline";
 
-  // Optional - Citations
+  // Opcional - Citações
   includeCitations?: boolean;
 }
 
@@ -32,7 +32,7 @@ export interface ChatState {
 }
 
 export interface ChatMessage {
-  id: string | number; // string for temporary local IDs, number for backend IDs
+  id: string | number; // string para IDs locais temporários, número para IDs de backend
   role: "user" | "assistant";
   content: string;
   timestamp: number;

@@ -1,22 +1,22 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Veja https://help.github.com/articles/ignoring-files/ para mais informações sobre como ignorar arquivos.
 .env.sentry-build-plugin
 
-# dependencies
+# dependências
 node_modules
 /.pnp
 .pnp.js
 
-# testing
+# testes
 /coverage
 
 # next.js
 /.next/
 /out/
 
-# production
+# produção
 /build
 
-# misc
+# diversos
 .DS_Store
 *.pem
 
@@ -26,7 +26,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# local env files
+# arquivos de ambiente locais
 .env*.local
 
 # vercel
@@ -36,12 +36,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# playwright testing temp files
+# arquivos temporários de teste do Playwright
 /admin*_auth.json
 /user_auth.json
 /build-archive.log
 /test-results
 
-# generated clients ... in particular, the API to the Onyx backend itself!
+# clientes gerados... em particular, a API para o próprio backend do Onyx!
 /src/lib/generated
 .jest-cache

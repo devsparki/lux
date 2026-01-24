@@ -1,6 +1,6 @@
 /**
- * Onyx Chat Widget - Main Component
- * Orchestrates launcher/inline modes and manages widget lifecycle
+ * Widget de Chat Onyx - Componente Principal
+ * Orquestra os modos de inicialização/inline e gerencia o ciclo de vida do widget
  */
 
 import { LitElement, html } from "lit";
@@ -21,7 +21,7 @@ import { DEFAULT_LOGO } from "./assets/logo";
 export class OnyxChatWidget extends LitElement {
   static styles = [theme, widgetStyles];
 
-  // Configuration attributes
+  // Atributos de configuração
   @property({ attribute: "backend-url" }) backendUrl?: string;
   @property({ attribute: "api-key" }) apiKey?: string;
   @property({ attribute: "agent-id", type: Number }) agentId?: number;
@@ -34,7 +34,7 @@ export class OnyxChatWidget extends LitElement {
   @property({ attribute: "include-citations", type: Boolean })
   includeCitations?: boolean;
 
-  // Internal state
+  // Estado interno
   @state() private isOpen = false;
   @state() private chatSessionId?: string;
   @state() private messages: ChatMessage[] = [];
@@ -50,9 +50,9 @@ export class OnyxChatWidget extends LitElement {
 
   constructor() {
     super();
-    // Configure marked options
+    // Configura as opções do marked
     marked.setOptions({
-      breaks: true, // Convert \n to <br>
+      breaks: true, // Converte \n para <br>
       gfm: true, // GitHub Flavored Markdown
     });
   }
@@ -60,7 +60,7 @@ export class OnyxChatWidget extends LitElement {
   updated(changedProperties: Map<string, any>) {
     super.updated(changedProperties);
 
-    // Auto-scroll when messages change or streaming status changes
+    // Auto-scroll quando as mensagens mudam ou o status de streaming muda
     if (
       changedProperties.has("messages") ||
       changedProperties.has("isStreaming")
@@ -70,7 +70,7 @@ export class OnyxChatWidget extends LitElement {
   }
 
   private scrollToBottom() {
-    // Use requestAnimationFrame to ensure DOM is updated
+    // Usa requestAnimationFrame para garantir que o DOM seja atualizado
     requestAnimationFrame(() => {
       const messagesContainer = this.shadowRoot?.querySelector(".messages");
       if (messagesContainer) {
@@ -82,7 +82,7 @@ export class OnyxChatWidget extends LitElement {
   connectedCallback() {
     super.connectedCallback();
 
-    // Resolve configuration
+    // Resolve a configuração
     this.config = resolveConfig({
       backendUrl: this.backendUrl,
       apiKey: this.apiKey,
@@ -96,30 +96,30 @@ export class OnyxChatWidget extends LitElement {
       includeCitations: this.includeCitations,
     });
 
-    // Apply custom colors
+    // Aplica cores personalizadas
     this.applyCustomColors();
 
-    // Initialize API service
+    // Inicializa o serviço de API
     this.apiService = new ApiService(
       this.config.backendUrl,
       this.config.apiKey,
     );
 
-    // Load persisted session
+    // Carrega a sessão persistida
     const stored = loadSession();
     if (stored) {
       this.chatSessionId = stored.sessionId;
       this.messages = stored.messages;
     }
 
-    // Auto-open if inline mode
+    // Abre automaticamente se o modo for inline
     if (this.config.mode === "inline") {
       this.isOpen = true;
     }
   }
 
   private applyCustomColors() {
-    // Primary color (buttons, accents)
+    // Cor primária (botões, acentos)
     if (this.config.primaryColor) {
       this.style.setProperty("--theme-primary-05", this.config.primaryColor);
       this.style.setProperty(
@@ -128,7 +128,7 @@ export class OnyxChatWidget extends LitElement {
       );
     }
 
-    // Background color
+    // Cor de fundo
     if (this.config.backgroundColor) {
       this.style.setProperty(
         "--background-neutral-00",
@@ -140,7 +140,7 @@ export class OnyxChatWidget extends LitElement {
       );
     }
 
-    // Text color
+    // Cor do texto
     if (this.config.textColor) {
       this.style.setProperty("--text-04", this.config.textColor);
     }
@@ -166,10 +166,10 @@ export class OnyxChatWidget extends LitElement {
   }
 
   /**
-   * Public API: Reset conversation
+   * API Pública: Reinicia a conversa
    */
   public resetConversation() {
-    // Abort any active streaming request first
+    // Aborta qualquer requisição de streaming ativa primeiro
     if (this.abortController) {
       this.abortController.abort();
       this.abortController = undefined;
@@ -186,7 +186,7 @@ export class OnyxChatWidget extends LitElement {
   }
 
   /**
-   * Render markdown content safely
+   * Renderiza conteúdo markdown de forma segura
    */
   private renderMarkdown(content: string) {
     try {
@@ -194,8 +194,8 @@ export class OnyxChatWidget extends LitElement {
       const sanitizedHTML = DOMPurify.sanitize(htmlContent);
       return unsafeHTML(sanitizedHTML);
     } catch (err) {
-      console.error("Failed to parse markdown:", err);
-      return content; // Fallback to plain text
+      console.error("Falha ao analisar markdown:", err);
+      return content; // Retorna ao texto plano
     }
   }
 
@@ -224,10 +224,10 @@ export class OnyxChatWidget extends LitElement {
     const message = this.inputValue.trim();
     if (!message || this.isLoading || this.isStreaming) return;
 
-    // Clear input immediately
+    // Limpa a entrada imediatamente
     this.inputValue = "";
 
-    // Add user message
+    // Adiciona a mensagem do usuário
     const userMessage: ChatMessage = {
       id: `msg-${Date.now()}`,
       role: "user",
@@ -240,7 +240,7 @@ export class OnyxChatWidget extends LitElement {
       this.isStreaming = true;
       this.error = undefined;
 
-      // Create session if needed
+      // Cria a sessão se necessário
       if (!this.chatSessionId) {
         this.isLoading = true;
         this.chatSessionId = await this.apiService.createChatSession(
@@ -249,7 +249,7 @@ export class OnyxChatWidget extends LitElement {
         this.isLoading = false;
       }
 
-      // Get parent message ID (last assistant message with a numeric ID from backend)
+      // Obtém o ID da mensagem pai (última mensagem do assistente com um ID numérico do backend)
       const parentMessage = [...this.messages]
         .reverse()
         .find((m) => m.role === "assistant" && typeof m.id === "number");
@@ -258,7 +258,7 @@ export class OnyxChatWidget extends LitElement {
           ? parentMessage.id
           : null;
 
-      // Stream response
+      // Streaming da resposta
       this.abortController = new AbortController();
       let currentMessage: ChatMessage | null = null;
       let assistantMessageId: number | null = null;
@@ -272,15 +272,15 @@ export class OnyxChatWidget extends LitElement {
       })) {
         const result = processPacket(packet, currentMessage);
 
-        // Capture message IDs from backend and update local messages
+        // Captura os IDs das mensagens do backend e atualiza as mensagens locais
         if (result.messageIds) {
-          // Update user message ID if we got one
+          // Atualiza o ID da mensagem do usuário se obtivermos um
           if (result.messageIds.userMessageId !== null) {
             const userMsgIndex = this.messages.findIndex(
               (m) => m.id === userMessage.id,
             );
             if (userMsgIndex >= 0) {
-              // Create new array to trigger reactivity
+              // Cria um novo array para disparar a reatividade
               const updatedMessage = {
                 ...this.messages[userMsgIndex],
                 id: result.messageIds.userMessageId,
@@ -292,11 +292,11 @@ export class OnyxChatWidget extends LitElement {
               ];
             }
           }
-          // Store assistant message ID to apply when message is created
+          // Armazena o ID da mensagem do assistente para aplicar quando a mensagem for criada
           assistantMessageId = result.messageIds.assistantMessageId;
         }
 
-        // Update status if provided
+        // Atualiza o status se fornecido
         if (result.status !== undefined) {
           this.streamingStatus = result.status;
         }
@@ -304,7 +304,7 @@ export class OnyxChatWidget extends LitElement {
         if (result.message) {
           currentMessage = result.message;
 
-          // Apply the backend message ID if we have it and message doesn't have a numeric ID yet
+          // Aplica o ID da mensagem do backend se o tivermos e a mensagem ainda não tiver um ID numérico
           if (
             assistantMessageId !== null &&
             typeof currentMessage.id !== "number"
@@ -312,7 +312,7 @@ export class OnyxChatWidget extends LitElement {
             currentMessage.id = assistantMessageId;
           }
 
-          // Update or add message
+          // Atualiza ou adiciona a mensagem
           const existingIndex = this.messages.findIndex(
             (m) => m.id === currentMessage?.id,
           );
@@ -326,20 +326,20 @@ export class OnyxChatWidget extends LitElement {
             this.messages = [...this.messages, currentMessage];
           }
 
-          // Clear streaming state when message is complete
+          // Limpa o estado de streaming quando a mensagem estiver completa
           if (!currentMessage.isStreaming) {
             this.isStreaming = false;
             this.streamingStatus = "";
           }
 
-          // Persist session
+          // Persiste a sessão
           saveSession(this.chatSessionId, this.messages);
         }
       }
     } catch (err: any) {
-      console.error("Failed to send message:", err);
+      console.error("Falha ao enviar mensagem:", err);
       if (err.name !== "AbortError") {
-        this.error = err.message || "Failed to send message";
+        this.error = err.message || "Falha ao enviar mensagem";
       }
     } finally {
       this.isStreaming = false;
@@ -360,7 +360,7 @@ export class OnyxChatWidget extends LitElement {
             <button
               class="launcher"
               @click=${this.toggleOpen}
-              title="Open chat"
+              title="Abrir chat"
             >
               <img
                 src="${this.config.logo || DEFAULT_LOGO}"
@@ -401,14 +401,14 @@ export class OnyxChatWidget extends LitElement {
             />
           </div>
           <div class="header-title">
-            ${this.config.agentName || "Assistant"}
+            ${this.config.agentName || "Assistente"}
           </div>
         </div>
         <div class="header-right">
           <button
             class="icon-button"
             @click=${this.resetConversation}
-            title="Reset conversation"
+            title="Reiniciar conversa"
           >
             <svg
               width="16"
@@ -427,7 +427,7 @@ export class OnyxChatWidget extends LitElement {
           </button>
           ${this.config.mode === "launcher"
             ? html`
-                <button class="icon-button" @click=${this.close} title="Close">
+                <button class="icon-button" @click=${this.close} title="Fechar">
                   <svg
                     width="16"
                     height="16"
@@ -450,17 +450,17 @@ export class OnyxChatWidget extends LitElement {
   }
 
   private renderMessages() {
-    // Check if there's a streaming message with content
+    // Verifica se há uma mensagem de streaming com conteúdo
     const hasStreamingContent = this.messages.some(
       (m) => m.role === "assistant" && m.isStreaming && m.content.length > 0,
     );
-    // Show ellipsis only when: streaming AND (has status text OR no content yet)
+    // Mostra a elipse somente quando: streaming E (tem texto de status OU ainda não tem conteúdo)
     const showEllipsis =
       this.isStreaming && (this.streamingStatus || !hasStreamingContent);
 
     return html`
       <div class="disclaimer">
-        Responses are generated by AI and may be inaccurate
+        As respostas são geradas por IA e podem ser imprecisas
       </div>
       <div class="messages">
         ${this.error ? html` <div class="error">${this.error}</div> ` : ""}
@@ -511,7 +511,7 @@ export class OnyxChatWidget extends LitElement {
             .value=${this.inputValue}
             @input=${this.handleInput}
             @keydown=${this.handleKeyDown}
-            placeholder="Type your message..."
+            placeholder="Digite sua mensagem..."
             ?disabled=${this.isLoading || this.isStreaming}
           />
           <button
@@ -520,7 +520,7 @@ export class OnyxChatWidget extends LitElement {
             ?disabled=${!this.inputValue.trim() ||
             this.isLoading ||
             this.isStreaming}
-            title="Send message"
+            title="Enviar mensagem"
           >
             <svg
               width="20"
@@ -539,7 +539,7 @@ export class OnyxChatWidget extends LitElement {
           </button>
         </div>
         <div class="powered-by">
-          Powered by
+          Desenvolvido por
           <a
             href="https://onyx.app"
             target="_blank"
@@ -568,7 +568,7 @@ export class OnyxChatWidget extends LitElement {
           .value=${this.inputValue}
           @input=${this.handleInput}
           @keydown=${this.handleKeyDown}
-          placeholder="Ask ${this.config.agentName || "Assistant"} anything..."
+          placeholder="Pergunte qualquer coisa para ${this.config.agentName || "Assistente"}..."
           ?disabled=${this.isLoading || this.isStreaming}
         />
         <button
@@ -577,7 +577,7 @@ export class OnyxChatWidget extends LitElement {
           ?disabled=${!this.inputValue.trim() ||
           this.isLoading ||
           this.isStreaming}
-          title="Send message"
+          title="Enviar mensagem"
         >
           <svg
             width="18"

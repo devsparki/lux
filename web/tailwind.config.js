@@ -1,6 +1,6 @@
 var merge = require("lodash/merge");
 
-// Use relative paths for imports
+// Use caminhos relativos para importações
 const baseThemes = require("./tailwind-themes/tailwind.config.js");
 
 const customThemes = process.env.NEXT_PUBLIC_THEME

@@ -1,231 +1,229 @@
 # AGENTS.md
 
-This file provides guidance to AI agents when working with code in this repository.
+Este arquivo fornece orientações para agentes de IA ao trabalhar com código neste repositório.
 
-## KEY NOTES
+## NOTAS PRINCIPAIS
 
-- If you run into any missing python dependency errors, try running your command with `source .venv/bin/activate` \
-to assume the python venv.
-- To make tests work, check the `.env` file at the root of the project to find an OpenAI key.
-- If using `playwright` to explore the frontend, you can usually log in with username `a@example.com` and password
-`a`. The app can be accessed at `http://localhost:3000`.
-- You should assume that all Onyx services are running. To verify, you can check the `backend/log` directory to
-make sure we see logs coming out from the relevant service.
-- To connect to the Postgres database, use: `docker exec -it onyx-relational_db-1 psql -U postgres -c "<SQL>"`
-- When making calls to the backend, always go through the frontend. E.g. make a call to `http://localhost:3000/api/persona` not `http://localhost:8080/api/persona`
-- Put ALL db operations under the `backend/onyx/db` / `backend/ee/onyx/db` directories. Don't run queries
-outside of those directories.
+- Se você encontrar algum erro de dependência do Python faltando, tente executar seu comando com `source .venv/bin/activate` \
+para assumir o venv do Python.
+- Para fazer os testes funcionarem, verifique o arquivo `.env` na raiz do projeto para encontrar uma chave OpenAI.
+- Se estiver usando `playwright` para explorar o frontend, você geralmente pode fazer login com o nome de usuário `a@example.com` e a senha
+`a`. O aplicativo pode ser acessado em `http://localhost:3000`.
+- Você deve presumir que todos os serviços Onyx estão em execução. Para verificar, você pode verificar o diretório `backend/log` para
+certificar-se de que vemos logs saindo do serviço relevante.
+- Para se conectar ao banco de dados Postgres, use: `docker exec -it onyx-relational_db-1 psql -U postgres -c "<SQL>"`
+- Ao fazer chamadas para o backend, sempre passe pelo frontend. Por exemplo, faça uma chamada para `http://localhost:3000/api/persona` e não `http://localhost:8080/api/persona`
+- Coloque TODAS as operações de banco de dados nos diretórios `backend/onyx/db` / `backend/ee/onyx/db`. Não execute consultas
+fora desses diretórios.
 
-## Project Overview
+## Visão Geral do Projeto
 
-**Onyx** (formerly Danswer) is an open-source Gen-AI and Enterprise Search platform that connects to company documents, apps, and people. It features a modular architecture with both Community Edition (MIT licensed) and Enterprise Edition offerings.
+**Onyx** (anteriormente Danswer) é uma plataforma de Gen-AI e Busca Empresarial de código aberto que se conecta a documentos, aplicativos e pessoas da empresa. Possui uma arquitetura modular com ofertas de Edição Comunitária (licenciada sob MIT) e Edição Empresarial.
 
+### Workers de Background (Celery)
 
-### Background Workers (Celery)
+O Onyx usa o Celery para o processamento assíncrono de tarefas com vários workers especializados:
 
-Onyx uses Celery for asynchronous task processing with multiple specialized workers:
+#### Tipos de Worker
 
-#### Worker Types
+1. **Worker Primário** (`celery_app.py`)
+   - Coordena as principais tarefas de background e operações em todo o sistema
+   - Lida com o gerenciamento de conectores, sincronização de documentos, pruning e verificações periódicas
+   - Executa com 4 threads de concorrência
+   - Tarefas: exclusão de conectores, sincronização Vespa, pruning, atualizações de modelo LLM, sincronização de arquivos de usuário
 
-1. **Primary Worker** (`celery_app.py`)
-   - Coordinates core background tasks and system-wide operations
-   - Handles connector management, document sync, pruning, and periodic checks
-   - Runs with 4 threads concurrency
-   - Tasks: connector deletion, vespa sync, pruning, LLM model updates, user file sync
+2. **Worker de Docfetching** (`docfetching`)
+   - Busca documentos de fontes de dados externas (conectores)
+   - Gera tarefas de docprocessing para cada lote de documentos
+   - Implementa o monitoramento watchdog para conectores travados
+   - Concorrência configurável (padrão do env)
 
-2. **Docfetching Worker** (`docfetching`)
-   - Fetches documents from external data sources (connectors)
-   - Spawns docprocessing tasks for each document batch
-   - Implements watchdog monitoring for stuck connectors
-   - Configurable concurrency (default from env)
+3. **Worker de Docprocessing** (`docprocessing`)
+   - Processa documentos buscados através do pipeline de indexação:
+     - Upserts documentos para PostgreSQL
+     - Divide documentos em chunks e adiciona informações contextuais
+     - Incorpora chunks via servidor de modelo
+     - Escreve chunks no banco de dados vetorial Vespa
+     - Atualiza metadados do documento
+   - Concorrência configurável (padrão do env)
 
-3. **Docprocessing Worker** (`docprocessing`)
-   - Processes fetched documents through the indexing pipeline:
-     - Upserts documents to PostgreSQL
-     - Chunks documents and adds contextual information
-     - Embeds chunks via model server
-     - Writes chunks to Vespa vector database
-     - Updates document metadata
-   - Configurable concurrency (default from env)
+4. **Worker Leve** (`light`)
+   - Lida com operações leves e rápidas
+   - Tarefas: operações Vespa, sincronização de permissões de documentos, sincronização de grupos externos
+   - Maior concorrência para tarefas rápidas
 
-4. **Light Worker** (`light`)
-   - Handles lightweight, fast operations
-   - Tasks: vespa operations, document permissions sync, external group sync
-   - Higher concurrency for quick tasks
+5. **Worker Pesado** (`heavy`)
+   - Lida com operações que consomem muitos recursos
+   - Tarefa primária: operações de pruning de documentos
+   - Executa com 4 threads de concorrência
 
-5. **Heavy Worker** (`heavy`)
-   - Handles resource-intensive operations
-   - Primary task: document pruning operations
-   - Runs with 4 threads concurrency
+6. **Worker de Processamento de KG** (`kg_processing`)
+   - Lida com o processamento e clustering do Grafo de Conhecimento
+   - Constrói relacionamentos entre documentos
+   - Executa algoritmos de clustering
+   - Concorrência configurável
 
-6. **KG Processing Worker** (`kg_processing`)
-   - Handles Knowledge Graph processing and clustering
-   - Builds relationships between documents
-   - Runs clustering algorithms
-   - Configurable concurrency
+7. **Worker de Monitoramento** (`monitoring`)
+   - Monitoramento da saúde do sistema e coleta de métricas
+   - Monitora filas Celery, memória do processo e status do sistema
+   - Thread único (o monitoramento não precisa de paralelismo)
+   - Tarefas de monitoramento específicas da nuvem
 
-7. **Monitoring Worker** (`monitoring`)
-   - System health monitoring and metrics collection
-   - Monitors Celery queues, process memory, and system status
-   - Single thread (monitoring doesn't need parallelism)
-   - Cloud-specific monitoring tasks
+8. **Worker de Processamento de Arquivos de Usuário** (`user_file_processing`)
+   - Processa arquivos enviados pelo usuário
+   - Lida com a indexação de arquivos de usuário e a sincronização de projetos
+   - Concorrência configurável
 
-8. **User File Processing Worker** (`user_file_processing`)
-   - Processes user-uploaded files
-   - Handles user file indexing and project synchronization
-   - Configurable concurrency
+9. **Worker Beat** (`beat`)
+   - Agendador do Celery para tarefas periódicas
+   - Usa DynamicTenantScheduler para suporte multi-tenant
+   - Agenda tarefas como:
+     - Verificações de indexação (a cada 15 segundos)
+     - Verificações de exclusão de conectores (a cada 20 segundos)
+     - Verificações de sincronização Vespa (a cada 20 segundos)
+     - Verificações de pruning (a cada 20 segundos)
+     - Processamento de KG (a cada 60 segundos)
+     - Tarefas de monitoramento (a cada 5 minutos)
+     - Tarefas de limpeza (a cada hora)
 
-9. **Beat Worker** (`beat`)
-   - Celery's scheduler for periodic tasks
-   - Uses DynamicTenantScheduler for multi-tenant support
-   - Schedules tasks like:
-     - Indexing checks (every 15 seconds)
-     - Connector deletion checks (every 20 seconds)
-     - Vespa sync checks (every 20 seconds)
-     - Pruning checks (every 20 seconds)
-     - KG processing (every 60 seconds)
-     - Monitoring tasks (every 5 minutes)
-     - Cleanup tasks (hourly)
+#### Modos de Implantação do Worker
 
-#### Worker Deployment Modes
+O Onyx suporta dois modos de implantação para workers de background, controlados pela variável de ambiente `USE_LIGHTWEIGHT_BACKGROUND_WORKER`:
 
-Onyx supports two deployment modes for background workers, controlled by the `USE_LIGHTWEIGHT_BACKGROUND_WORKER` environment variable:
+**Modo Leve** (padrão, `USE_LIGHTWEIGHT_BACKGROUND_WORKER=true`):
+- Executa um único worker `background` consolidado que lida com todas as tarefas de background:
+  - Operações de pruning (do worker `heavy`)
+  - Processamento de grafo de conhecimento (do worker `kg_processing`)
+  - Tarefas de monitoramento (do worker `monitoring`)
+  - Processamento de arquivos de usuário (do worker `user_file_processing`)
+- Menor footprint de recursos (processo de worker único)
+- Adequado para implantações menores ou ambientes de desenvolvimento
+- Concorrência padrão: 6 threads
 
-**Lightweight Mode** (default, `USE_LIGHTWEIGHT_BACKGROUND_WORKER=true`):
-- Runs a single consolidated `background` worker that handles all background tasks:
-  - Pruning operations (from `heavy` worker)
-  - Knowledge graph processing (from `kg_processing` worker)
-  - Monitoring tasks (from `monitoring` worker)
-  - User file processing (from `user_file_processing` worker)
-- Lower resource footprint (single worker process)
-- Suitable for smaller deployments or development environments
-- Default concurrency: 6 threads
+**Modo Padrão** (`USE_LIGHTWEIGHT_BACKGROUND_WORKER=false`):
+- Executa workers especializados separados, conforme documentado acima (heavy, kg_processing, monitoring, user_file_processing)
+- Melhor isolamento e escalabilidade
+- Pode escalar workers individuais independentemente com base na carga de trabalho
+- Adequado para implantações de produção com carga maior
 
-**Standard Mode** (`USE_LIGHTWEIGHT_BACKGROUND_WORKER=false`):
-- Runs separate specialized workers as documented above (heavy, kg_processing, monitoring, user_file_processing)
-- Better isolation and scalability
-- Can scale individual workers independently based on workload
-- Suitable for production deployments with higher load
+O modo de implantação afeta:
+- **Backend**: Processos de worker gerados por supervisord ou scripts de desenvolvimento
+- **Helm**: Quais implantações do Kubernetes são criadas
+- **Ambiente de Desenvolvimento**: Quais workers `dev_run_background_jobs.py` gera
 
-The deployment mode affects:
-- **Backend**: Worker processes spawned by supervisord or dev scripts
-- **Helm**: Which Kubernetes deployments are created
-- **Dev Environment**: Which workers `dev_run_background_jobs.py` spawns
+#### Principais Características
 
-#### Key Features
-
-- **Thread-based Workers**: All workers use thread pools (not processes) for stability
-- **Tenant Awareness**: Multi-tenant support with per-tenant task isolation. There is a 
-middleware layer that automatically finds the appropriate tenant ID when sending tasks 
+- **Workers Baseados em Thread**: Todos os workers usam pools de threads (não processos) para estabilidade
+- **Consciência de Tenant**: Suporte multi-tenant com isolamento de tarefas por tenant. Existe uma
+camada de middleware que encontra automaticamente o ID de tenant apropriado ao enviar tarefas
 via Celery Beat.
-- **Task Prioritization**: High, Medium, Low priority queues
-- **Monitoring**: Built-in heartbeat and liveness checking
-- **Failure Handling**: Automatic retry and failure recovery mechanisms
-- **Redis Coordination**: Inter-process communication via Redis
-- **PostgreSQL State**: Task state and metadata stored in PostgreSQL
+- **Priorização de Tarefas**: Filas de prioridade Alta, Média, Baixa
+- **Monitoramento**: Heartbeat e verificação de liveness integrados
+- **Tratamento de Falhas**: Mecanismos automáticos de repetição e recuperação de falhas
+- **Coordenação Redis**: Comunicação entre processos via Redis
+- **Estado PostgreSQL**: Estado da tarefa e metadados armazenados no PostgreSQL
 
+#### Notas Importantes
 
-#### Important Notes
+**Definindo Tarefas**:
+- Sempre use `@shared_task` em vez de `@celery_app`
+- Coloque as tarefas em `background/celery/tasks/` ou `ee/background/celery/tasks`
 
-**Defining Tasks**: 
-- Always use `@shared_task` rather than `@celery_app`
-- Put tasks under `background/celery/tasks/` or `ee/background/celery/tasks`
+**Definindo APIs**:
+Ao criar novas APIs FastAPI, NÃO use o campo `response_model`. Em vez disso, apenas digite a
+função.
 
-**Defining APIs**:
-When creating new FastAPI APIs, do NOT use the `response_model` field. Instead, just type the
-function.
+**Testando Atualizações**:
+Se você fizer alguma atualização em um worker Celery e quiser testar essas alterações, você precisará
+me pedir para reiniciar o worker Celery. Não há mecanismo de reinicialização automática na alteração de código.
 
-**Testing Updates**:
-If you make any updates to a celery worker and you want to test these changes, you will need
-to ask me to restart the celery worker. There is no auto-restart on code-change mechanism.
-
-### Code Quality
+### Qualidade do Código
 ```bash
-# Install and run pre-commit hooks
+# Instale e execute os hooks pre-commit
 pre-commit install
 pre-commit run --all-files
 ```
 
-NOTE: Always make sure everything is strictly typed (both in Python and Typescript).
+NOTA: Sempre certifique-se de que tudo esteja estritamente tipado (tanto em Python quanto em Typescript).
 
-## Architecture Overview
+## Visão Geral da Arquitetura
 
-### Technology Stack
+### Stack de Tecnologia
 - **Backend**: Python 3.11, FastAPI, SQLAlchemy, Alembic, Celery
 - **Frontend**: Next.js 15+, React 18, TypeScript, Tailwind CSS
-- **Database**: PostgreSQL with Redis caching
-- **Search**: Vespa vector database
-- **Auth**: OAuth2, SAML, multi-provider support
-- **AI/ML**: LangChain, LiteLLM, multiple embedding models
+- **Banco de Dados**: PostgreSQL com cache Redis
+- **Busca**: Banco de dados vetorial Vespa
+- **Autenticação**: OAuth2, SAML, suporte multi-provider
+- **AI/ML**: LangChain, LiteLLM, múltiplos modelos de embedding
 
-### Directory Structure
+### Estrutura de Diretórios
 
 ```
 backend/
 ├── onyx/
-│   ├── auth/                    # Authentication & authorization
-│   ├── chat/                    # Chat functionality & LLM interactions
-│   ├── connectors/              # Data source connectors
-│   ├── db/                      # Database models & operations
-│   ├── document_index/          # Vespa integration
-│   ├── federated_connectors/    # External search connectors
-│   ├── llm/                     # LLM provider integrations
-│   └── server/                  # API endpoints & routers
-├── ee/                          # Enterprise Edition features
-├── alembic/                     # Database migrations
-└── tests/                       # Test suites
+│   ├── auth/                    # Autenticação e autorização
+│   ├── chat/                    # Funcionalidade de chat e interações LLM
+│   ├── connectors/              # Conectores de fonte de dados
+│   ├── db/                      # Modelos e operações de banco de dados
+│   ├── document_index/          # Integração Vespa
+│   ├── federated_connectors/    # Conectores de busca externos
+│   ├── llm/                     # Integrações de provedor LLM
+│   └── server/                  # Endpoints e roteadores de API
+├── ee/                          # Recursos da Edição Empresarial
+├── alembic/                     # Migrações de banco de dados
+└── tests/                       # Suítes de teste
 
 web/
-├── src/app/                     # Next.js app router pages
-├── src/components/              # Reusable React components
-└── src/lib/                     # Utilities & business logic
+├── src/app/                     # Páginas do roteador de aplicativos Next.js
+├── src/components/              # Componentes React reutilizáveis
+└── src/lib/                     # Utilitários e lógica de negócios
 ```
 
-## Frontend Standards
+## Padrões de Frontend
 
-### 1. Import Standards
+### 1. Padrões de Importação
 
-**Always use absolute imports with the `@` prefix.**
+**Sempre use importações absolutas com o prefixo `@`.**
 
-**Reason:** Moving files around becomes easier since you don't also have to update those import statements. This makes modifications to the codebase much nicer.
+**Motivo:** Mover arquivos se torna mais fácil, pois você também não precisa atualizar essas declarações de importação. Isso torna as modificações no código muito mais agradáveis.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Text } from "@/refresh-components/texts/Text";
 
-// ❌ Bad
+// ❌ Ruim
 import { Button } from "../../../components/ui/button";
 import { useAuth } from "./hooks/useAuth";
 ```
 
-### 2. React Component Functions
+### 2. Funções de Componente React
 
-**Prefer regular functions over arrow functions for React components.**
+**Prefira funções regulares em vez de funções de seta para componentes React.**
 
-**Reason:** Functions just become easier to read.
+**Motivo:** As funções se tornam mais fáceis de ler.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 function UserProfile({ userId }: UserProfileProps) {
   return <div>User Profile</div>
 }
 
-// ❌ Bad
+// ❌ Ruim
 const UserProfile = ({ userId }: UserProfileProps) => {
   return <div>User Profile</div>
 }
 ```
 
-### 3. Props Interface Extraction
+### 3. Extração da Interface de Props
 
-**Extract prop types into their own interface definitions.**
+**Extraia os tipos de props em suas próprias definições de interface.**
 
-**Reason:** Functions just become easier to read.
+**Motivo:** As funções se tornam mais fáceis de ler.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 interface UserCardProps {
   user: User
   showActions?: boolean
@@ -236,7 +234,7 @@ function UserCard({ user, showActions = false, onEdit }: UserCardProps) {
   return <div>User Card</div>
 }
 
-// ❌ Bad
+// ❌ Ruim
 function UserCard({
   user,
   showActions = false,
@@ -250,39 +248,39 @@ function UserCard({
 }
 ```
 
-### 4. Spacing Guidelines
+### 4. Diretrizes de Espaçamento
 
-**Prefer padding over margins for spacing.**
+**Prefira padding em vez de margins para espaçamento.**
 
-**Reason:** We want to consolidate usage to paddings instead of margins.
+**Motivo:** Queremos consolidar o uso para paddings em vez de margins.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 <div className="p-4 space-y-2">
   <div className="p-2">Content</div>
 </div>
 
-// ❌ Bad
+// ❌ Ruim
 <div className="m-4 space-y-2">
   <div className="m-2">Content</div>
 </div>
 ```
 
-### 5. Tailwind Dark Mode
+### 5. Modo Escuro do Tailwind
 
-**Strictly forbid using the `dark:` modifier in Tailwind classes, except for logo icon handling.**
+**Proíba estritamente o uso do modificador `dark:` nas classes Tailwind, exceto para o tratamento de ícones de logotipo.**
 
-**Reason:** The `colors.css` file already, VERY CAREFULLY, defines what the exact opposite colour of each light-mode colour is. Overriding this behaviour is VERY bad and will lead to horrible UI breakages.
+**Motivo:** O arquivo `colors.css` já define, COM MUITO CUIDADO, qual é a cor exatamente oposta de cada cor do modo claro. Substituir esse comportamento é MUITO ruim e levará a horríveis quebras de UI.
 
-**Exception:** The `createLogoIcon` helper in `web/src/components/icons/icons.tsx` uses `dark:` modifiers (`dark:invert`, `dark:hidden`, `dark:block`) to handle third-party logo icons that cannot automatically adapt through `colors.css`. This is the ONLY acceptable use of dark mode modifiers.
+**Exceção:** O auxiliar `createLogoIcon` em `web/src/components/icons/icons.tsx` usa modificadores `dark:` (`dark:invert`, `dark:hidden`, `dark:block`) para lidar com ícones de logotipo de terceiros que não podem se adaptar automaticamente através de `colors.css`. Este é o ÚNICO uso aceitável de modificadores de modo escuro.
 
 ```typescript
-// ✅ Good - Standard components use `web/tailwind-themes/tailwind.config.js` / `web/src/app/css/colors.css`
+// ✅ Bom - Componentes padrão usam `web/tailwind-themes/tailwind.config.js` / `web/src/app/css/colors.css`
 <div className="bg-background-neutral-03 text-text-02">
   Content
 </div>
 
-// ✅ Good - Logo icons with dark mode handling via createLogoIcon
+// ✅ Bom - Ícones de logotipo com tratamento de modo escuro via createLogoIcon
 export const GithubIcon = createLogoIcon(githubLightIcon, {
   monochromatic: true,  // Will apply dark:invert internally
 });
@@ -291,22 +289,22 @@ export const GitbookIcon = createLogoIcon(gitbookLightIcon, {
   darkSrc: gitbookDarkIcon,  // Will use dark:hidden/dark:block internally
 });
 
-// ❌ Bad - Manual dark mode overrides
+// ❌ Ruim - Substituições manuais do modo escuro
 <div className="bg-white dark:bg-black text-black dark:text-white">
   Content
 </div>
 ```
 
-### 6. Class Name Utilities
+### 6. Utilitários de Nome de Classe
 
-**Use the `cn` utility instead of raw string formatting for classNames.**
+**Use o utilitário `cn` em vez de formatação de string bruta para classNames.**
 
-**Reason:** `cn`s are easier to read. They also allow for more complex types (i.e., string-arrays) to get formatted properly (it flattens each element in that string array down). As a result, it can allow things such as conditionals (i.e., `myCondition && "some-tailwind-class"`, which evaluates to `false` when `myCondition` is `false`) to get filtered out.
+**Motivo:** `cn`s são mais fáceis de ler. Eles também permitem que tipos mais complexos (ou seja, string-arrays) sejam formatados corretamente (ele achata cada elemento nesse array de strings). Como resultado, ele pode permitir que coisas como condicionais (ou seja, `myCondition && "some-tailwind-class"`, que avalia para `false` quando `myCondition` é `false`) sejam filtradas.
 
 ```typescript
 import { cn } from '@/lib/utils'
 
-// ✅ Good
+// ✅ Bom
 <div className={cn(
   'base-class',
   isActive && 'active-class',
@@ -315,17 +313,17 @@ import { cn } from '@/lib/utils'
   Content
 </div>
 
-// ❌ Bad
+// ❌ Ruim
 <div className={`base-class ${isActive ? 'active-class' : ''} ${className}`}>
   Content
 </div>
 ```
 
-### 7. Custom Hooks Organization
+### 7. Organização de Hooks Personalizados
 
-**Follow a "hook-per-file" layout. Each hook should live in its own file within `web/src/hooks`.**
+**Siga um layout de "hook-por-arquivo". Cada hook deve estar em seu próprio arquivo dentro de `web/src/hooks`.**
 
-**Reason:** This is just a layout preference. Keeps code clean.
+**Motivo:** Esta é apenas uma preferência de layout. Mantém o código limpo.
 
 ```typescript
 // web/src/hooks/useUserData.ts
@@ -339,41 +337,41 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
 }
 ```
 
-### 8. Icon Usage
+### 8. Uso de Ícones
 
-**ONLY use icons from the `web/src/icons` directory. Do NOT use icons from `react-icons`, `lucide`, or other external libraries.**
+**Use APENAS ícones do diretório `web/src/icons`. NÃO use ícones de `react-icons`, `lucide` ou outras bibliotecas externas.**
 
-**Reason:** We have a very carefully curated selection of icons that match our Onyx guidelines. We do NOT want to muddy those up with different aesthetic stylings.
+**Motivo:** Temos uma seleção muito cuidadosamente selecionada de ícones que correspondem às nossas diretrizes Onyx. NÃO queremos sujá-los com diferentes estilos estéticos.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import SvgX from "@/icons/x";
 import SvgMoreHorizontal from "@/icons/more-horizontal";
 
-// ❌ Bad
+// ❌ Ruim
 import { User } from "lucide-react";
 import { FiSearch } from "react-icons/fi";
 ```
 
-**Missing Icons**: If an icon is needed but doesn't exist in the `web/src/icons` directory, import it from Figma using the Figma MCP tool and add it to the icons directory.
-If you need help with this step, reach out to `raunak@onyx.app`.
+**Ícones Ausentes**: Se um ícone for necessário, mas não existir no diretório `web/src/icons`, importe-o do Figma usando a ferramenta Figma MCP e adicione-o ao diretório de ícones.
+Se você precisar de ajuda com esta etapa, entre em contato com `raunak@onyx.app`.
 
-### 9. Text Rendering
+### 9. Renderização de Texto
 
-**Prefer using the `refresh-components/texts/Text` component for all text rendering. Avoid "naked" text nodes.**
+**Prefira usar o componente `refresh-components/texts/Text` para toda a renderização de texto. Evite nós de texto "nus".**
 
-**Reason:** The `Text` component is fully compliant with the stylings provided in Figma. It provides easy utilities to specify the text-colour and font-size in the form of flags. Super duper easy.
+**Motivo:** O componente `Text` está totalmente em conformidade com os estilos fornecidos no Figma. Ele fornece utilitários fáceis para especificar a cor do texto e o tamanho da fonte na forma de flags. Super duper fácil.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import { Text } from '@/refresh-components/texts/Text'
 
 function UserCard({ name }: { name: string }) {
   return (
     <Text
-      {/* The `text03` flag makes the text it renders to be coloured the 3rd-scale grey */}
+      {/* A flag `text03` faz com que o texto que ele renderiza seja colorido com a escala de cinza de 3ª escala */}
       text03
-      {/* The `mainAction` flag makes the text it renders to be "main-action" font + line-height + weightage, as described in the Figma */}
+      {/* A flag `mainAction` faz com que o texto que ele renderiza seja a fonte "main-action" + altura da linha + peso, conforme descrito no Figma */}
       mainAction
     >
       {name}
@@ -381,7 +379,7 @@ function UserCard({ name }: { name: string }) {
   )
 }
 
-// ❌ Bad
+// ❌ Ruim
 function UserCard({ name }: { name: string }) {
   return (
     <div>
@@ -392,14 +390,14 @@ function UserCard({ name }: { name: string }) {
 }
 ```
 
-### 10. Component Usage
+### 10. Uso de Componentes
 
-**Heavily avoid raw HTML input components. Always use components from the `web/src/refresh-components` or `web/lib/opal/src` directory.**
+**Evite fortemente componentes de entrada HTML brutos. Sempre use componentes do diretório `web/src/refresh-components` ou `web/lib/opal/src`.**
 
-**Reason:** We've put in a lot of effort to unify the components that are rendered in the Onyx app. Using raw components breaks the entire UI of the application, and leaves it in a muddier state than before.
+**Motivo:** Nós nos esforçamos muito para unificar os componentes que são renderizados no aplicativo Onyx. Usar componentes brutos quebra toda a UI do aplicativo e a deixa em um estado mais confuso do que antes.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import Button from '@/refresh-components/buttons/Button'
 import InputTypeIn from '@/refresh-components/inputs/InputTypeIn'
 import SvgPlusCircle from '@/icons/plus-circle'
@@ -413,7 +411,7 @@ function ContactForm() {
   )
 }
 
-// ❌ Bad
+// ❌ Ruim
 function ContactForm() {
   return (
     <form>
@@ -425,29 +423,29 @@ function ContactForm() {
 }
 ```
 
-### 11. Colors
+### 11. Cores
 
-**Always use custom overrides for colors and borders rather than built in Tailwind CSS colors. These overrides live in `web/tailwind-themes/tailwind.config.js`.**
+**Sempre use substituições personalizadas para cores e bordas em vez de cores internas do Tailwind CSS. Essas substituições estão em `web/tailwind-themes/tailwind.config.js`.**
 
-**Reason:** Our custom color system uses CSS variables that automatically handle dark mode and maintain design consistency across the app. Standard Tailwind colors bypass this system.
+**Motivo:** Nosso sistema de cores personalizado usa variáveis CSS que lidam automaticamente com o modo escuro e mantêm a consistência do design em todo o aplicativo. As cores padrão do Tailwind ignoram este sistema.
 
-**Available color categories:**
-- **Text:** `text-01` through `text-05`, `text-inverted-XX`
-- **Backgrounds:** `background-neutral-XX`, `background-tint-XX` (and inverted variants)
-- **Borders:** `border-01` through `border-05`, `border-inverted-XX`
-- **Actions:** `action-link-XX`, `action-danger-XX`
+**Categorias de cores disponíveis:**
+- **Texto:** `text-01` até `text-05`, `text-inverted-XX`
+- **Fundos:** `background-neutral-XX`, `background-tint-XX` (e variantes invertidas)
+- **Bordas:** `border-01` até `border-05`, `border-inverted-XX`
+- **Ações:** `action-link-XX`, `action-danger-XX`
 - **Status:** `status-info-XX`, `status-success-XX`, `status-warning-XX`, `status-error-XX`
-- **Theme:** `theme-primary-XX`, `theme-red-XX`, `theme-blue-XX`, etc.
+- **Tema:** `theme-primary-XX`, `theme-red-XX`, `theme-blue-XX`, etc.
 
 ```typescript
-// ✅ Good - Use custom Onyx color classes
+// ✅ Bom - Use classes de cores Onyx personalizadas
 <div className="bg-background-neutral-01 border border-border-02" />
 <div className="bg-background-tint-02 border border-border-01" />
 <div className="bg-status-success-01" />
 <div className="bg-action-link-01" />
 <div className="bg-theme-primary-05" />
 
-// ❌ Bad - Do NOT use standard Tailwind colors
+// ❌ Ruim - NÃO use cores padrão do Tailwind
 <div className="bg-gray-100 border border-gray-300 text-gray-600" />
 <div className="bg-white border border-slate-200" />
 <div className="bg-green-100 text-green-700" />
@@ -455,145 +453,142 @@ function ContactForm() {
 <div className="bg-indigo-500" />
 ```
 
-### 12. Data Fetching
+### 12. Busca de Dados
 
-**Prefer using `useSWR` for data fetching. Data should generally be fetched on the client side. Components that need data should display a loader / placeholder while waiting for that data. Prefer loading data within the component that needs it rather than at the top level and passing it down.**
+**Prefira usar `useSWR` para buscar dados. Os dados geralmente devem ser buscados no lado do cliente. Os componentes que precisam de dados devem exibir um loader / placeholder enquanto esperam por esses dados. Prefira carregar dados dentro do componente que precisa deles em vez de no nível superior e passá-los para baixo.**
 
-**Reason:** Client side fetching allows us to load the skeleton of the page without waiting for data to load, leading to a snappier UX. Loading data where needed reduces dependencies between a component and its parent component(s).
+**Motivo:** A busca no lado do cliente nos permite carregar o esqueleto da página sem esperar que os dados sejam carregados, levando a uma UX mais rápida. Carregar dados onde necessário reduz as dependências entre um componente e seus componentes pai.
 
-## Database & Migrations
+## Banco de Dados e Migrações
 
-### Running Migrations
+### Executando Migrações
 ```bash
-# Standard migrations
+# Migrações padrão
 alembic upgrade head
 
 # Multi-tenant (Enterprise)
 alembic -n schema_private upgrade head
 ```
 
-### Creating Migrations
+### Criando Migrações
 ```bash
-# Create migration
+# Criar migração
 alembic revision -m "description"
 
-# Multi-tenant migration
+# Migração multi-tenant
 alembic -n schema_private revision -m "description"
 ```
 
-Write the migration manually and place it in the file that alembic creates when running the above command.
+Escreva a migração manualmente e coloque-a no arquivo que o alembic cria ao executar o comando acima.
 
-## Testing Strategy
+## Estratégia de Teste
 
-There are 4 main types of tests within Onyx:
+Existem 4 tipos principais de testes dentro do Onyx:
 
-### Unit Tests
-These should not assume any Onyx/external services are available to be called.
-Interactions with the outside world should be mocked using `unittest.mock`. Generally, only 
-write these for complex, isolated modules e.g. `citation_processing.py`.
+### Testes Unitários
+Estes não devem assumir que nenhum serviço Onyx/externo está disponível para ser chamado.
+As interações com o mundo exterior devem ser simuladas usando `unittest.mock`. Geralmente, apenas
+escreva estes para módulos complexos e isolados, por exemplo, `citation_processing.py`.
 
-To run them:
+Para executá-los:
 
 ```bash
 python -m dotenv -f .vscode/.env run -- pytest -xv backend/tests/unit
 ```
 
-### External Dependency Unit Tests
-These tests assume that all external dependencies of Onyx are available and callable (e.g. Postgres, Redis, 
-MinIO/S3, Vespa are running + OpenAI can be called + any request to the internet is fine + etc.).
+### Testes Unitários de Dependência Externa
+Esses testes assumem que todas as dependências externas do Onyx estão disponíveis e podem ser chamadas (por exemplo, Postgres, Redis,
+MinIO/S3, Vespa estão em execução + OpenAI pode ser chamado + qualquer solicitação à internet está bem + etc.).
 
-However, the actual Onyx containers are not running and with these tests we call the function to test directly.
-We can also mock components/calls at will. 
+No entanto, os contêineres Onyx reais não estão em execução e com esses testes chamamos a função para testar diretamente.
+Também podemos simular componentes/chamadas à vontade.
 
-The goal with these tests are to minimize mocking while giving some flexibility to mock things that are flakey, 
-need strictly controlled behavior, or need to have their internal behavior validated (e.g. verify a function is called
-with certain args, something that would be impossible with proper integration tests).
+O objetivo com esses testes é minimizar a simulação, ao mesmo tempo em que oferece alguma flexibilidade para simular coisas que são instáveis,
+precisam de comportamento estritamente controlado ou precisam ter seu comportamento interno validado (por exemplo, verificar se uma função é chamada
+com certos argumentos, algo que seria impossível com testes de integração adequados).
 
-A great example of this type of test is `backend/tests/external_dependency_unit/connectors/confluence/test_confluence_group_sync.py`.
+Um ótimo exemplo desse tipo de teste é `backend/tests/external_dependency_unit/connectors/confluence/test_confluence_group_sync.py`.
 
-To run them:
+Para executá-los:
 
 ```bash
 python -m dotenv -f .vscode/.env run -- pytest backend/tests/external_dependency_unit
 ```
 
-### Integration Tests
-Standard integration tests. Every test in `backend/tests/integration` runs against a real Onyx deployment. We cannot 
-mock anything in these tests. Prefer writing integration tests (or External Dependency Unit Tests if mocking/internal 
-verification is necessary) over any other type of test.
+### Testes de Integração
+Testes de integração padrão. Cada teste em `backend/tests/integration` é executado em uma implantação Onyx real. Não podemos
+simular nada nesses testes. Prefira escrever testes de integração (ou Testes Unitários de Dependência Externa se a simulação/verificação interna
+for necessária) em vez de qualquer outro tipo de teste.
 
-Tests are parallelized at a directory level.
+Os testes são paralelizados no nível do diretório.
 
-When writing integration tests, make sure to check the root `conftest.py` for useful fixtures + the `backend/tests/integration/common_utils` directory for utilities. Prefer (if one exists), calling the appropriate Manager 
-class in the utils over directly calling the APIs with a library like `requests`. Prefer using fixtures rather than
-calling the utilities directly (e.g. do NOT create admin users with 
-`admin_user = UserManager.create(name="admin_user")`, instead use the `admin_user` fixture).
+Ao escrever testes de integração, certifique-se de verificar o `conftest.py` raiz para fixtures úteis + o diretório `backend/tests/integration/common_utils` para utilitários. Prefira (se existir), chamar a classe Manager apropriada nos utilitários em vez de chamar diretamente as APIs com uma biblioteca como `requests`. Prefira usar fixtures em vez de
+chamar os utilitários diretamente (por exemplo, NÃO crie usuários administradores com
+`admin_user = UserManager.create(name="admin_user")`, em vez disso, use a fixture `admin_user`).
 
-A great example of this type of test is `backend/tests/integration/dev_apis/test_simple_chat_api.py`.
+Um ótimo exemplo desse tipo de teste é `backend/tests/integration/dev_apis/test_simple_chat_api.py`.
 
-To run them:
+Para executá-los:
 
 ```bash
 python -m dotenv -f .vscode/.env run -- pytest backend/tests/integration
 ```
 
-### Playwright (E2E) Tests
-These tests are an even more complete version of the Integration Tests mentioned above. Has all services of Onyx 
-running, *including* the Web Server.
+### Testes Playwright (E2E)
+Esses testes são uma versão ainda mais completa dos Testes de Integração mencionados acima. Tem todos os serviços do Onyx
+em execução, *incluindo* o Servidor Web.
 
-Use these tests for anything that requires significant frontend <-> backend coordination.
+Use esses testes para qualquer coisa que exija coordenação significativa frontend <-> backend.
 
-Tests are located at `web/tests/e2e`. Tests are written in TypeScript.
+Os testes estão localizados em `web/tests/e2e`. Os testes são escritos em TypeScript.
 
-To run them:
+Para executá-los:
 
 ```bash
 npx playwright test <TEST_NAME>
 ```
 
-
 ## Logs
 
-When (1) writing integration tests or (2) doing live tests (e.g. curl / playwright) you can get access
-to logs via the `backend/log/<service_name>_debug.log` file. All Onyx services (api_server, web_server, celery_X)
-will be tailing their logs to this file. 
+Ao (1) escrever testes de integração ou (2) fazer testes ao vivo (por exemplo, curl / playwright), você pode obter acesso
+aos logs através do arquivo `backend/log/<service_name>_debug.log`. Todos os serviços Onyx (api_server, web_server, celery_X)
+estarão rastreando seus logs para este arquivo.
 
+## Considerações de Segurança
 
-## Security Considerations
+- Nunca envie chaves de API ou segredos para o repositório
+- Use armazenamento de credenciais criptografado para credenciais de conector
+- Siga os padrões RBAC para novos recursos
+- Implemente a validação de entrada adequada com modelos Pydantic
+- Use consultas parametrizadas para evitar injeção de SQL
 
-- Never commit API keys or secrets to repository
-- Use encrypted credential storage for connector credentials
-- Follow RBAC patterns for new features
-- Implement proper input validation with Pydantic models
-- Use parameterized queries to prevent SQL injection
+## Integração AI/LLM
 
-## AI/LLM Integration
+- Vários provedores LLM suportados via LiteLLM
+- Modelos configuráveis por recurso (chat, busca, embeddings)
+- Suporte de streaming para respostas em tempo real
+- Gerenciamento de tokens e limitação de taxa
+- Prompts personalizados e ações do agente
 
-- Multiple LLM providers supported via LiteLLM
-- Configurable models per feature (chat, search, embeddings)
-- Streaming support for real-time responses
-- Token management and rate limiting
-- Custom prompts and agent actions
+## Criando um Plano
+Ao criar um plano no diretório `plans`, certifique-se de incluir pelo menos estes elementos:
 
-## Creating a Plan
-When creating a plan in the `plans` directory, make sure to include at least these elements:
+**Problemas a serem abordados**
+O que a mudança deve fazer.
 
-**Issues to Address**
-What the change is meant to do.
+**Notas Importantes**
+Coisas que você encontra em sua pesquisa que são importantes para a implementação.
 
-**Important Notes**
-Things you come across in your research that are important to the implementation.
+**Estratégia de implementação**
+Como você vai fazer as mudanças acontecerem. Abordagem de alto nível.
 
-**Implementation strategy**
-How you are going to make the changes happen. High level approach.
+**Testes**
+Quais testes unitários (use raramente), unitários de dependência externa, integração e playwright você planeja escrever para
+verificar o comportamento correto. Não teste em excesso. Normalmente, uma determinada mudança precisa apenas de um tipo de teste.
 
-**Tests**
-What unit (use rarely), external dependency unit, integration, and playwright tests you plan to write to 
-verify the correct behavior. Don't overtest. Usually, a given change only needs one type of test.
+NÃO inclua estes: *Cronograma*, *Plano de rollback*
 
-Do NOT include these: *Timeline*, *Rollback plan*
+Esta é uma lista mínima - sinta-se à vontade para incluir mais. NÃO escreva código como parte do seu plano.
+Mantenha-o em alto nível. Você pode referenciar certos arquivos ou funções, no entanto.
 
-This is a minimal list - feel free to include more. Do NOT write code as part of your plan.
-Keep it high level. You can reference certain files or functions though.
-
-Before writing your plan, make sure to do research. Explore the relevant sections in the codebase.
+Antes de escrever seu plano, certifique-se de fazer uma pesquisa. Explore as seções relevantes no código.

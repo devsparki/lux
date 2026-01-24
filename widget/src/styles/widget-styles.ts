@@ -1,8 +1,8 @@
 import { css } from "lit";
 
 /**
- * Onyx Chat Widget - Component Styles
- * All styling for the main widget component
+ * Onyx Chat Widget - Estilos do Componente
+ * Toda a estilização do componente principal do widget
  */
 export const widgetStyles = css`
   :host {
@@ -210,7 +210,7 @@ export const widgetStyles = css`
     border: 1px solid var(--border-01);
   }
 
-  /* Markdown styles */
+  /* Estilos de Markdown */
   .message-bubble :first-child {
     margin-top: 0;
   }
@@ -461,7 +461,7 @@ export const widgetStyles = css`
     font-size: var(--onyx-font-size-main);
   }
 
-  /* Compact inline mode (no messages) */
+  /* Modo inline compacto (sem mensagens) */
   .container.compact {
     height: auto;
     min-height: unset;

@@ -1,11 +1,11 @@
 /**
- * Onyx Chat Widget - Entry Point
- * Exports the main web component
+ * Widget de Chat Onyx - Ponto de Entrada
+ * Exporta o principal componente web
  */
 
 import { OnyxChatWidget } from "./widget";
 
-// Define the custom element
+// Define o elemento customizado
 if (
   typeof customElements !== "undefined" &&
   !customElements.get("onyx-chat-widget")
@@ -13,7 +13,7 @@ if (
   customElements.define("onyx-chat-widget", OnyxChatWidget);
 }
 
-// Export for use in other modules
+// Exporta para uso em outros módulos
 export { OnyxChatWidget };
 export * from "./types/api-types";
 export * from "./types/widget-types";

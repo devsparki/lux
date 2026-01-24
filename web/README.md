@@ -1,120 +1,124 @@
+```markdown
 <!-- ONYX_METADATA={"link": "https://github.com/onyx-dot-app/onyx/blob/main/web/README.md"} -->
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+Este é um projeto [Next.js](https://nextjs.org/) criado com [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
-## Getting Started
+## Começando
 
-Install node / npm: https://docs.npmjs.com/downloading-and-installing-node-js-and-npm
-Install all dependencies: `npm i`.
+Instale node / npm: https://docs.npmjs.com/downloading-and-installing-node-js-and-npm  
+Instale todas as dependências: `npm i`.
 
-Then, run the development server:
+Depois, execute o servidor de desenvolvimento:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000) no seu navegador para ver o resultado.
 
-_Note:_ if you are having problems accessing the ^, try setting the `WEB_DOMAIN` env variable to
-`http://127.0.0.1:3000` and accessing it there.
+_Nota:_ se você estiver tendo problemas para acessar o endereço acima, tente definir a variável de ambiente
+`WEB_DOMAIN` como `http://127.0.0.1:3000` e acesse por esse endereço.
 
 > [!TIP]
-> Packages are installed automatically when switching branches after `package.json` changes with [pre-commit](https://github.com/onyx-dot-app/onyx/blob/main/CONTRIBUTING.md#formatting-and-linting) configured.
+> Os pacotes são instalados automaticamente ao trocar de branch após mudanças no `package.json`, com o [pre-commit](https://github.com/onyx-dot-app/onyx/blob/main/CONTRIBUTING.md#formatting-and-linting) configurado.
 
-### Connecting to a Cloud Backend
+### Conectando a um Backend na Nuvem
 
-To test your local frontend development server against a cloud backend (e.g., staging or production),
-create a `.env.local` file in the `web/` directory with the following configuration:
+Para testar seu servidor local de desenvolvimento do frontend contra um backend na nuvem (ex.: staging ou produção),
+crie um arquivo `.env.local` no diretório `web/` com a seguinte configuração:
 
 ```text
-# Point local dev server to cloud backend
+# Apontar o servidor local de dev para um backend na nuvem
 INTERNAL_URL=https://st-dev.onyx.app/api
 
-# Debug auth cookie for authenticating against remote backend
-# This cookie is automatically injected into API requests when in development mode
-# To get this value:
-#   1. Go to https://st-dev.onyx.app (or your target backend URL) and log in
-#   2. Open DevTools (F12) → Application → Cookies → [your backend domain]
-#   3. Find the "fastapiusersauth" cookie and copy its value
-#   4. Paste the value below (without quotes)
-# Note: This cookie may expire, so you may need to refresh it periodically
-DEBUG_AUTH_COOKIE=your_cookie_value_here
+# Cookie de debug de autenticação para autenticar contra o backend remoto
+# Esse cookie é injetado automaticamente nas requisições da API quando em modo de desenvolvimento
+# Para obter este valor:
+#   1. Acesse https://st-dev.onyx.app (ou a URL do backend alvo) e faça login
+#   2. Abra o DevTools (F12) → Application → Cookies → [o domínio do seu backend]
+#   3. Encontre o cookie "fastapiusersauth" e copie o valor
+#   4. Cole o valor abaixo (sem aspas)
+# Nota: este cookie pode expirar, então talvez você precise atualizá-lo periodicamente
+DEBUG_AUTH_COOKIE=seu_valor_de_cookie_aqui
 ```
 
-By default, this does _NOT_ override existing cookies, so if you've logged in previously, you
-may need to delete the cookies for the `localhost` domain.
+Por padrão, isso _NÃO_ sobrescreve cookies existentes; portanto, se você já tiver feito login antes,
+talvez precise apagar os cookies do domínio `localhost`.
 
-**Important notes:**
+**Notas importantes:**
 
-- The `.env.local` file should be created in the `web/` directory (same level as `package.json`)
-- After creating or modifying `.env.local`, restart your development server for changes to take effect
-- The `DEBUG_AUTH_COOKIE` is only used in development mode (`NODE_ENV=development`)
-- If `INTERNAL_URL` is not set, the frontend will connect to the local backend at `http://127.0.0.1:8080`
-- Keep your `.env.local` file secure and never commit it to version control (it should already be in `.gitignore`)
+- O arquivo `.env.local` deve ser criado no diretório `web/` (no mesmo nível do `package.json`)
+- Após criar ou modificar o `.env.local`, reinicie o servidor de desenvolvimento para que as mudanças tenham efeito
+- O `DEBUG_AUTH_COOKIE` é usado apenas em modo de desenvolvimento (`NODE_ENV=development`)
+- Se `INTERNAL_URL` não estiver definido, o frontend se conectará ao backend local em `http://127.0.0.1:8080`
+- Mantenha seu `.env.local` seguro e nunca faça commit dele no controle de versão (ele já deve estar no `.gitignore`)
 
-## Testing
+## Testes
 
-This testing process will reset your application into a clean state.
-Don't run these tests if you don't want to do this!
+Este processo de testes vai resetar sua aplicação para um estado limpo.
+Não execute esses testes se você não quiser fazer isso!
 
-Bring up the entire application.
+Suba a aplicação inteira.
 
-0. Install playwright dependencies
+0. Instale as dependências do Playwright
 
-```cd web
+```bash
+cd web
 npx playwright install
 ```
 
-1. Reset the instance
+1. Resetar a instância
 
-```cd backend
+```bash
+cd backend
 export PYTEST_IGNORE_SKIP=true
 pytest -s tests/integration/tests/playwright/test_playwright.py
 ```
 
-If you don't want to reset your local instance, you can still run playwright tests
-with SKIP_AUTH=true. This is convenient but slightly different from what happens
-in CI so tests might pass locally and fail in CI.
+Se você não quiser resetar sua instância local, ainda pode executar os testes do Playwright
+com `SKIP_AUTH=true`. Isso é conveniente, mas é um pouco diferente do que acontece no CI,
+então os testes podem passar localmente e falhar no CI.
 
-```cd web
+```bash
+cd web
 SKIP_AUTH=true npx playwright test create_and_edit_assistant.spec.ts --project=no-auth
 ```
 
-2. Run playwright
+2. Executar o Playwright
 
-```
+```bash
 cd web
 npx playwright test
 ```
 
-To run a single test:
+Para executar um único teste:
 
-```
+```bash
 npx playwright test landing-page.spec.ts
 ```
 
-If running locally, interactive options can help you see exactly what is happening in
-the test.
+Se estiver rodando localmente, as opções interativas podem ajudar você a ver exatamente o que está acontecendo no teste.
 
-```
+```bash
 npx playwright test --ui
 npx playwright test --headed
 ```
 
-3. Inspect results
+3. Inspecionar resultados
 
-By default, playwright.config.ts is configured to output the results to:
+Por padrão, o `playwright.config.ts` está configurado para salvar os resultados em:
 
-```
+```text
 web/test-results
 ```
 
-4. Upload results to Chromatic (Optional)
+4. Enviar resultados para o Chromatic (Opcional)
 
-This step would normally not be run by third party developers, but first party devs
-may use this for local troubleshooting and testing.
+Este passo normalmente não seria executado por desenvolvedores terceiros, mas desenvolvedores internos
+podem usar isso para troubleshooting e testes locais.
 
-```
+```bash
 cd web
-npx chromatic --playwright --project-token={your token here}
+npx chromatic --playwright --project-token={seu token aqui}
+```
 ```

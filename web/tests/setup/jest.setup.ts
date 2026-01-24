@@ -1,22 +1,22 @@
 import "@testing-library/jest-dom";
 import { TextEncoder, TextDecoder } from "util";
 
-// Tell React 18+ this is a test environment where act() is available
-// This suppresses "not configured to support act(...)" warnings
+// Informar ao React 18+ que este é um ambiente de teste onde act() está disponível
+// Isso suprime warnings do tipo "not configured to support act(...)"
 // @ts-ignore
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-// Polyfill TextEncoder/TextDecoder (required for some libraries)
+// Polyfill de TextEncoder/TextDecoder (necessário para algumas bibliotecas)
 global.TextEncoder = TextEncoder as any;
 global.TextDecoder = TextDecoder as any;
 
-// Only set up browser-specific mocks if we're in a jsdom environment
-if (typeof window !== "undefined") {
-  // Polyfill fetch for jsdom
+// Só configurar mocks específicos de browser se estivermos em um ambiente jsdom
+if (typeof window !== "") {
+  // Polyfill de fetch para jsdom
   // @ts-ignore
   import("whatwg-fetch");
 
-  // Mock BroadcastChannel for JSDOM
+  // Mock de BroadcastChannel para JSDOM
   global.BroadcastChannel = class BroadcastChannel {
     constructor(public name: string) {}
     postMessage() {}
@@ -28,7 +28,7 @@ if (typeof window !== "undefined") {
     }
   } as any;
 
-  // Mock window.matchMedia for responsive components
+  // Mock de window.matchMedia para componentes responsivos
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: jest.fn().mockImplementation((query) => ({
@@ -43,7 +43,7 @@ if (typeof window !== "undefined") {
     })),
   });
 
-  // Mock IntersectionObserver
+  // Mock de IntersectionObserver
   global.IntersectionObserver = class IntersectionObserver {
     constructor() {}
     disconnect() {}
@@ -54,7 +54,7 @@ if (typeof window !== "undefined") {
     unobserve() {}
   } as any;
 
-  // Mock ResizeObserver
+  // Mock de ResizeObserver
   global.ResizeObserver = class ResizeObserver {
     constructor() {}
     disconnect() {}
@@ -62,19 +62,19 @@ if (typeof window !== "undefined") {
     unobserve() {}
   } as any;
 
-  // Mock window.scrollTo
+  // Mock de window.scrollTo
   global.scrollTo = jest.fn();
 }
 
-// Suppress specific known console errors that are not actionable in tests.
-// This pattern is recommended for handling third-party library warnings:
+// Suprime erros conhecidos específicos do console que não são acionáveis nos testes.
+// Este padrão é recomendado para lidar com warnings de bibliotecas de terceiros:
 // https://github.com/testing-library/user-event/issues/1114#issuecomment-1876164351
 //
-// Radix UI's compose-refs package triggers state updates during component unmount
-// which causes React to emit "not configured to support act" warnings. This happens
-// because the updates occur in React's commit phase, outside of any act() boundary.
-// The IS_REACT_ACT_ENVIRONMENT flag doesn't help because jsdom's globalThis is set
-// up before our setup file runs.
+// O pacote compose-refs do Radix UI dispara atualizações de estado durante o unmount
+// do componente, o que faz o React emitir warnings do tipo "not configured to support act".
+// Isso acontece porque as atualizações ocorrem na fase de commit do React, fora de qualquer
+// limite (boundary) de act(). O flag IS_REACT_ACT_ENVIRONMENT não ajuda porque o globalThis
+// do jsdom é configurado antes do nosso arquivo de setup rodar.
 const SUPPRESSED_ERRORS = [
   "The current testing environment is not configured to support act",
 ] as const;

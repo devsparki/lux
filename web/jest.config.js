@@ -1,35 +1,35 @@
 /**
- * Jest configuration with separate projects for different test environments.
+ * Configuração do Jest com projetos separados para diferentes ambientes de teste.
  *
- * We use two separate projects:
- * 1. "unit" - Node environment for pure unit tests (no DOM needed)
- * 2. "integration" - jsdom environment for React integration tests
+ * Usamos dois projetos separados:
+ * 1. "unit" - Ambiente Node para testes unitários puros (sem necessidade de DOM)
+ * 2. "integration" - Ambiente jsdom para testes de integração com React
  *
- * This allows us to run tests with the correct environment automatically
- * without needing @jest-environment comments in every test file.
+ * Isso nos permite executar os testes com o ambiente correto automaticamente,
+ * sem precisar de comentários @jest-environment em cada arquivo de teste.
  */
 
-// Shared configuration
+// Configuração compartilhada
 const sharedConfig = {
   preset: "ts-jest",
   setupFilesAfterEnv: ["<rootDir>/tests/setup/jest.setup.ts"],
 
-  // Performance: Use 50% of CPU cores for parallel execution
+  // Performance: usa 50% dos núcleos de CPU para execução em paralelo
   maxWorkers: "50%",
 
   moduleNameMapper: {
-    // Mock CSS files (before path alias resolution)
-    // CSS/static assets cannot be executed in tests and must be mocked
+    // Mock de arquivos CSS (antes da resolução de alias de caminho)
+    // Assets CSS/estáticos não podem ser executados em testes e precisam ser mockados
     "^@/.*\\.(css|less|scss|sass)$": "<rootDir>/tests/setup/mocks/cssMock.js",
     "^katex/dist/katex.min.css$": "<rootDir>/tests/setup/mocks/cssMock.js",
     "\\.(css|less|scss|sass)$": "<rootDir>/tests/setup/mocks/cssMock.js",
-    // Mock static file imports
+    // Mock de imports de arquivos estáticos
     "\\.(jpg|jpeg|png|gif|svg|woff|woff2|ttf|eot)$":
       "<rootDir>/tests/setup/fileMock.js",
-    // Mock specific components that have complex dependencies
+    // Mock de componentes específicos que têm dependências complexas
     "^@/components/user/UserProvider$":
       "<rootDir>/tests/setup/mocks/components/UserProvider.tsx",
-    // Path aliases (must come after specific mocks)
+    // Aliases de caminho (devem vir depois dos mocks específicos)
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@tests/(.*)$": "<rootDir>/tests/$1",
     "^@opal$": "<rootDir>/lib/opal/src/index.ts",
@@ -38,39 +38,39 @@ const sharedConfig = {
 
   testPathIgnorePatterns: ["/node_modules/", "/tests/e2e/", "/.next/"],
 
-  // Transform ES Modules in node_modules to CommonJS for Jest compatibility
-  // Add packages here when you encounter: "SyntaxError: Unexpected token 'export'"
-  // These packages ship as ESM and need to be transformed to work in Jest
+  // Transforma ES Modules em node_modules para CommonJS para compatibilidade com o Jest
+  // Adicione pacotes aqui quando encontrar: "SyntaxError: Unexpected token 'export'"
+  // Esses pacotes são distribuídos como ESM e precisam ser transformados para funcionar no Jest
   transformIgnorePatterns: [
     "/node_modules/(?!(" +
       [
         // Auth & Security
         "jose",
-        // UI Libraries
+        // Bibliotecas de UI
         "@radix-ui",
         "@headlessui",
         "@phosphor-icons",
-        // Testing & Mocking
+        // Testes & Mocking
         "msw",
         "until-async",
         // Markdown & Syntax Highlighting
         "react-markdown",
-        "remark-.*", // All remark packages
-        "rehype-.*", // All rehype packages
+        "remark-.*", // Todos os pacotes remark
+        "rehype-.*", // Todos os pacotes rehype
         "unified",
         "lowlight",
         "highlight\\.js",
-        // Markdown Utilities
+        // Utilitários de Markdown
         "bail",
         "is-plain-obj",
         "trough",
         "vfile",
-        "vfile-.*", // All vfile packages
-        "unist-.*", // All unist packages
-        "mdast-.*", // All mdast packages
-        "hast-.*", // All hast packages
+        "vfile-.*", // Todos os pacotes vfile
+        "unist-.*", // Todos os pacotes unist
+        "mdast-.*", // Todos os pacotes mdast
+        "hast-.*", // Todos os pacotes hast
         "hastscript",
-        "micromark.*", // All micromark packages
+        "micromark.*", // Todos os pacotes micromark
         "decode-named-character-reference",
         "character-entities",
         "devlop",
@@ -91,7 +91,7 @@ const sharedConfig = {
         "zwitch",
         "trim-lines",
         "stringify-entities",
-        "estree-.*", // All estree packages
+        "estree-.*", // Todos os pacotes estree
       ].join("|") +
       ")/)",
   ],
@@ -100,18 +100,18 @@ const sharedConfig = {
     "^.+\\.(t|j)sx?$": [
       "ts-jest",
       {
-        // Performance: Disable type-checking in tests (types are checked by tsc)
+        // Performance: desabilita type-checking nos testes (os tipos são verificados pelo tsc)
         isolatedModules: true,
         tsconfig: {
           jsx: "react-jsx",
-          // Allow ts-jest to process JavaScript files from node_modules
+          // Permite que o ts-jest processe arquivos JavaScript vindos do node_modules
           allowJs: true,
         },
       },
     ],
   },
 
-  // Performance: Cache results between runs
+  // Performance: mantém cache de resultados entre execuções
   cache: true,
   cacheDirectory: "<rootDir>/.jest-cache",
 
@@ -123,7 +123,7 @@ const sharedConfig = {
 
   coveragePathIgnorePatterns: ["/node_modules/", "/tests/", "/.next/"],
 
-  // Performance: Clear mocks automatically between tests
+  // Performance: limpa mocks automaticamente entre testes
   clearMocks: true,
   resetMocks: false,
   restoreMocks: false,
@@ -136,12 +136,12 @@ module.exports = {
       ...sharedConfig,
       testEnvironment: "node",
       testMatch: [
-        // Pure unit tests that don't need DOM
+        // Testes unitários puros que não precisam de DOM
         "**/src/**/codeUtils.test.ts",
         "**/src/lib/**/*.test.ts",
         "**/src/app/**/services/*.test.ts",
         "**/src/refresh-components/**/*.test.ts",
-        // Add more patterns here as you add more unit tests
+        // Adicione mais padrões aqui conforme você adicionar mais testes unitários
       ],
     },
     {
@@ -149,12 +149,12 @@ module.exports = {
       ...sharedConfig,
       testEnvironment: "jsdom",
       testMatch: [
-        // React component integration tests
+        // Testes de integração de componentes React
         "**/src/app/**/*.test.tsx",
         "**/src/components/**/*.test.tsx",
         "**/src/lib/**/*.test.tsx",
         "**/src/refresh-components/**/*.test.tsx",
-        // Add more patterns here as you add more integration tests
+        // Adicione mais padrões aqui conforme você adicionar mais testes de integração
       ],
     },
   ],

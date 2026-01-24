@@ -1,39 +1,39 @@
 FROM node:20-alpine AS base
 
 LABEL com.onyx.maintainer="founders@onyx.app"
-LABEL com.onyx.description="This image is the web/frontend container of Onyx which \
-contains code for both the Community and Enterprise editions of Onyx. If you do not \
-have a contract or agreement with DanswerAI, you are not permitted to use the Enterprise \
-Edition features outside of personal development or testing purposes. Please reach out to \
-founders@onyx.app for more information. Please visit https://github.com/onyx-dot-app/onyx"
+LABEL com.onyx.description="Esta imagem é o container web/frontend do Onyx, que \
+contém código tanto para as edições Community quanto Enterprise do Onyx. Se você não \
+tiver um contrato ou acordo com a DanswerAI, você não tem permissão para usar os recursos \
+da edição Enterprise fora de desenvolvimento pessoal ou fins de teste. Entre em contato com \
+founders@onyx.app para mais informações. Visite https://github.com/onyx-dot-app/onyx"
 
-# Step 1. Install dependencies + rebuild the source code only when needed
+# Etapa 1. Instalar dependências + recompilar o código-fonte somente quando necessário
 FROM base AS builder
-# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
+# Verifique https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine
+# para entender por que libc6-compat pode ser necessário.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# Copy package files first for better layer caching
-# This layer will be cached unless package.json or package-lock.json changes
+# Copiar os arquivos de pacote primeiro para melhor cache de camadas
+# Esta camada ficará em cache a menos que package.json ou package-lock.json mudem
 COPY package.json package-lock.json ./
 COPY lib/opal/package.json ./lib/opal/
 
-# Install dependencies
+# Instalar dependências
 RUN npm ci
 
-# pull in source code / package.json / package-lock.json
+# Trazer o código-fonte / package.json / package-lock.json
 COPY . .
 
-# needed to get the `standalone` dir we expect later
+# Necessário para obter o diretório `standalone` que esperamos mais tarde
 ENV NEXT_PRIVATE_STANDALONE=true
 
-# Disable automatic telemetry collection
+# Desabilitar coleta automática de telemetria
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Environment variables must be present at build time
+# Variáveis de ambiente precisam estar presentes em tempo de build
 # https://github.com/vercel/next.js/discussions/14030
-# NOTE: if you add something here, make sure to add it to the runner as well
-
+# NOTA: se você adicionar algo aqui, certifique-se de adicionar no runner também
 
 ARG NEXT_PUBLIC_DEFAULT_SIDEBAR_OPEN
 ENV NEXT_PUBLIC_DEFAULT_SIDEBAR_OPEN=${NEXT_PUBLIC_DEFAULT_SIDEBAR_OPEN}
@@ -73,45 +73,44 @@ ENV NEXT_PUBLIC_INCLUDE_ERROR_POPUP_SUPPORT_LINK=${NEXT_PUBLIC_INCLUDE_ERROR_POP
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
 
-# Add NODE_OPTIONS argument
+# Adicionar o argumento NODE_OPTIONS
 ARG NODE_OPTIONS
 
-# Use NODE_OPTIONS in the build command
+# Usar NODE_OPTIONS no comando de build
 RUN NODE_OPTIONS="${NODE_OPTIONS}" npx next build
 
-# Step 2. Production image, copy all the files and run next
+# Etapa 2. Imagem de produção, copiar todos os arquivos e executar o Next
 FROM base AS runner
 WORKDIR /app
 
-# Remove global node modules, since they are not needed by the actual app
-# (all dependencies are copied over into the `/app` dir itself). These
-# global modules may be outdated and trigger security scans.
+# Remover módulos globais do Node, pois não são necessários pela aplicação real
+# (todas as dependências são copiadas para dentro do diretório `/app`). Esses
+# módulos globais podem estar desatualizados e disparar varreduras de segurança.
 RUN rm -rf /usr/local/lib/node_modules
 
-# Not needed, set by compose
+# Não é necessário, definido pelo compose
 # ENV NODE_ENV production
 
-# Disable automatic telemetry collection
+# Desabilitar coleta automática de telemetria
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Don't run production as root
+# Não executar em produção como root
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 USER nextjs
 
-# Add back in if we add anything to `public`
+# Adicione novamente caso adicionemos algo em `public`
 COPY --from=builder /app/public ./public
 
-# Automatically leverage output traces to reduce image size
+# Aproveitar automaticamente os output traces para reduzir o tamanho da imagem
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Environment variables must be redefined at run time
-# NOTE: if you add something here, make sure to add it to the builder as well
+# Variáveis de ambiente precisam ser redefinidas em tempo de execução
+# NOTA: se você adicionar algo aqui, certifique-se de adicionar no builder também
 
-
-# allow user to specify custom feedback options
+# permitir que o usuário especifique opções personalizadas de feedback
 ARG NEXT_PUBLIC_THEME
 ENV NEXT_PUBLIC_THEME=${NEXT_PUBLIC_THEME}
 
@@ -150,12 +149,12 @@ ENV NEXT_PUBLIC_INCLUDE_ERROR_POPUP_SUPPORT_LINK=${NEXT_PUBLIC_INCLUDE_ERROR_POP
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
 
-# Default ONYX_VERSION, typically overriden during builds by GitHub Actions.
+# Versão padrão do ONYX_VERSION, normalmente sobrescrita durante builds pelo GitHub Actions.
 ARG ONYX_VERSION=0.0.0-dev
 ENV ONYX_VERSION=${ONYX_VERSION}
 
-# Note: Don't expose ports here, Compose will handle that for us if necessary.
-# If you want to run this without compose, specify the ports to
-# expose via cli
+# Observação: não exponha portas aqui. O Compose vai lidar com isso para nós se necessário.
+# Se você quiser executar isso sem o compose, especifique as portas a
+# expor via CLI
 
 CMD ["node", "server.js"]

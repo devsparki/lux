@@ -1,5 +1,5 @@
 /**
- * API Types - Mirror backend streaming_models.py packet structure
+ * Tipos da API - Espelham a estrutura de pacotes do streaming_models.py do backend
  */
 
 export interface Packet {
@@ -33,7 +33,7 @@ export type PacketType =
   | ErrorPacket;
 
 export interface MessageResponseIDInfo {
-  type?: "message_response_id_info"; // Optional for backend compatibility
+  type?: "message_response_id_info"; // Opcional para compatibilidade com o backend
   user_message_id: number | null;
   reserved_assistant_message_id: number;
 }

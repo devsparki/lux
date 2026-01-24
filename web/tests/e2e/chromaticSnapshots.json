@@ -1,100 +1,100 @@
 [
   {
-    "name": "Document Management - Explorer",
+    "name": "Gerenciamento de Documentos - Explorador",
     "path": "documents/explorer",
-    "pageTitle": "Document Explorer"
+    "pageTitle": "Explorador de Documentos"
   },
   {
-    "name": "Connectors - Add Connector",
+    "name": "Conectores - Adicionar Conector",
     "path": "add-connector",
-    "pageTitle": "Add Connector"
+    "pageTitle": "Adicionar Conector"
   },
   {
-    "name": "Custom Assistants - Assistants",
+    "name": "Assistentes Personalizados - Assistentes",
     "path": "assistants",
-    "pageTitle": "Assistants",
+    "pageTitle": "Assistentes",
     "options": {
-      "paragraphText": "Assistants are a way to build custom search/question-answering experiences for different use cases."
+      "paragraphText": "Assistentes são uma forma de criar experiências personalizadas de busca/perguntas e respostas para diferentes casos de uso."
     }
   },
   {
-    "name": "Configuration - Document Processing",
+    "name": "Configuração - Processamento de Documentos",
     "path": "configuration/document-processing",
-    "pageTitle": "Document Processing"
+    "pageTitle": "Processamento de Documentos"
   },
   {
-    "name": "Document Management - Document Sets",
+    "name": "Gerenciamento de Documentos - Conjuntos de Documentos",
     "path": "documents/sets",
-    "pageTitle": "Document Sets",
+    "pageTitle": "Conjuntos de Documentos",
     "options": {
-      "paragraphText": "Document Sets allow you to group logically connected documents into a single bundle. These can then be used as a filter when performing searches to control the scope of information Onyx searches over."
+      "paragraphText": "Conjuntos de Documentos permitem agrupar documentos logicamente conectados em um único pacote. Eles podem então ser usados como um filtro ao realizar buscas para controlar o escopo das informações que o Onyx pesquisa."
     }
   },
   {
-    "name": "Custom Assistants - Slack Bots",
+    "name": "Assistentes Personalizados - Bots do Slack",
     "path": "bots",
-    "pageTitle": "Slack Bots",
+    "pageTitle": "Bots do Slack",
     "options": {
-      "paragraphText": "Setup Slack bots that connect to Onyx. Once setup, you will be able to ask questions to Onyx directly from Slack. Additionally, you can:"
+      "paragraphText": "Configure bots do Slack que se conectam ao Onyx. Depois de configurados, você poderá fazer perguntas ao Onyx diretamente do Slack. Além disso, você pode:"
     }
   },
   {
-    "name": "Custom Assistants - Standard Answers",
+    "name": "Assistentes Personalizados - Respostas Padrão",
     "path": "standard-answer",
-    "pageTitle": "Standard Answers"
+    "pageTitle": "Respostas Padrão"
   },
   {
-    "name": "Performance - Usage Statistics",
+    "name": "Performance - Estatísticas de Uso",
     "path": "performance/usage",
-    "pageTitle": "Usage Statistics"
+    "pageTitle": "Estatísticas de Uso"
   },
   {
-    "name": "Document Management - Feedback",
+    "name": "Gerenciamento de Documentos - Feedback",
     "path": "documents/feedback",
-    "pageTitle": "Document Feedback"
+    "pageTitle": "Feedback de Documentos"
   },
   {
-    "name": "Configuration - LLM",
+    "name": "Configuração - LLM",
     "path": "configuration/llm",
-    "pageTitle": "LLM Setup"
+    "pageTitle": "Configuração de LLM"
   },
   {
-    "name": "Connectors - Existing Connectors",
+    "name": "Conectores - Conectores Existentes",
     "path": "indexing/status",
-    "pageTitle": "Existing Connectors"
+    "pageTitle": "Conectores Existentes"
   },
   {
-    "name": "User Management - Groups",
+    "name": "Gerenciamento de Usuários - Grupos",
     "path": "groups",
-    "pageTitle": "Manage User Groups"
+    "pageTitle": "Gerenciar Grupos de Usuários"
   },
   {
-    "name": "Appearance & Theming",
+    "name": "Aparência e Tema",
     "path": "theme",
-    "pageTitle": "Appearance & Theming"
+    "pageTitle": "Aparência e Tema"
   },
   {
-    "name": "Configuration - Search Settings",
+    "name": "Configuração - Configurações de Busca",
     "path": "configuration/search",
-    "pageTitle": "Search Settings"
+    "pageTitle": "Configurações de Busca"
   },
   {
-    "name": "Custom Assistants - MCP Actions",
+    "name": "Assistentes Personalizados - Ações MCP",
     "path": "actions/mcp",
-    "pageTitle": "MCP Actions"
+    "pageTitle": "Ações MCP"
   },
   {
-    "name": "Custom Assistants - OpenAPI Actions",
+    "name": "Assistentes Personalizados - Ações OpenAPI",
     "path": "actions/open-api",
-    "pageTitle": "OpenAPI Actions"
+    "pageTitle": "Ações OpenAPI"
   },
   {
-    "name": "User Management - Token Rate Limits",
+    "name": "Gerenciamento de Usuários - Limites de Taxa de Tokens",
     "path": "token-rate-limits",
-    "pageTitle": "Token Rate Limits",
+    "pageTitle": "Limites de Taxa de Tokens",
     "options": {
-      "paragraphText": "Token rate limits enable you control how many tokens can be spent in a given time period. With token rate limits, you can:",
-      "buttonName": "Create a Token Rate Limit"
+      "paragraphText": "Limites de taxa de tokens permitem que você controle quantos tokens podem ser gastos em um determinado período de tempo. Com limites de taxa de tokens, você pode:",
+      "buttonName": "Criar um Limite de Taxa de Tokens"
     }
   }
 ]

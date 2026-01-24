@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-br">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Onyx Chat Widget - Development</title>
+    <title>Widget de Chat Onyx - Desenvolvimento</title>
     <style>
       * {
         box-sizing: border-box;
@@ -152,44 +152,44 @@
   </head>
   <body>
     <div class="header">
-      <h1>🤖 Onyx Chat Widget</h1>
-      <p>Embeddable AI-powered chat for your website</p>
+      <h1>🤖 Widget de Chat Onyx</h1>
+      <p>Chat incorporável com IA para o seu site</p>
     </div>
 
     <div class="container">
-      <!-- Introduction Section -->
+      <!-- Seção de Introdução -->
       <div class="section">
-        <h2>Development Environment</h2>
+        <h2>Ambiente de Desenvolvimento</h2>
         <p>
-          This page demonstrates the Onyx Chat Widget in development mode. The
-          widget is loaded from <code>src/index.ts</code> via Vite with hot
+          Esta página demonstra o Widget de Chat Onyx no modo de desenvolvimento. O
+          widget é carregado de <code>src/index.ts</code> via Vite com hot
           module replacement.
         </p>
 
         <div class="info-box">
-          <strong>Configuration:</strong> Widget settings are loaded from the
-          <code>.env</code> file. Create one from <code>.env.example</code> to
-          configure backend URL, API key, and other options.
+          <strong>Configuração:</strong> As configurações do widget são carregadas do
+          arquivo <code>.env</code>. Crie um a partir do <code>.env.example</code> para
+          configurar a URL do backend, chave de API e outras opções.
         </div>
 
         <ul class="feature-list">
-          <li>Real-time streaming responses via SSE</li>
-          <li>Markdown rendering for rich content</li>
-          <li>Session persistence across page reloads</li>
-          <li>Shadow DOM isolation (no style conflicts)</li>
-          <li>Responsive design (desktop & mobile)</li>
-          <li>Two display modes: Launcher & Inline</li>
+          <li>Respostas em streaming em tempo real via SSE</li>
+          <li>Renderização de Markdown para conteúdo rico</li>
+          <li>Persistência de sessão entre recarregamentos de página</li>
+          <li>Isolamento via Shadow DOM (sem conflitos de estilo)</li>
+          <li>Design responsivo (desktop e mobile)</li>
+          <li>Dois modos de exibição: Lançador e Inline</li>
         </ul>
       </div>
 
-      <!-- Launcher Mode Section -->
+      <!-- Seção do Modo Lançador -->
       <div class="section">
-        <span class="badge">Launcher Mode</span>
-        <h2>Floating Chat Button</h2>
+        <span class="badge">Modo Lançador</span>
+        <h2>Botão de Chat Flutuante</h2>
         <p>
-          Look at the bottom-right corner of this page! A floating chat button
-          will appear there. Click it to open the chat popup. This is the
-          default mode for most website integrations.
+          Olhe para o canto inferior direito desta página! Um botão de chat flutuante
+          vai aparecer ali. Clique nele para abrir o popup do chat. Este é o
+          modo padrão para a maioria das integrações em sites.
         </p>
 
         <div class="code-block">
@@ -198,29 +198,29 @@
 
         <div class="demo-grid">
           <div class="demo-card">
-            <h3>Desktop View</h3>
-            <p>Opens as a 400×600px popup above the button</p>
+            <h3>Visualização no Desktop</h3>
+            <p>Abre como um popup de 400×600px acima do botão</p>
           </div>
           <div class="demo-card">
-            <h3>Mobile View</h3>
-            <p>Expands to full-screen overlay (&lt;768px)</p>
+            <h3>Visualização no Mobile</h3>
+            <p>Expande para um overlay em tela cheia (&lt;768px)</p>
           </div>
         </div>
       </div>
 
-      <!-- Compact Inline Mode Section -->
+      <!-- Seção do Modo Inline Compacto -->
       <div class="section">
-        <span class="badge">Compact Mode</span>
-        <h2>Compact Inline (No Messages)</h2>
+        <span class="badge">Modo Compacto</span>
+        <h2>Inline Compacto (Sem Mensagens)</h2>
         <p>
-          When using inline mode without any messages, the widget displays in a
-          compact form - just a search-like input bar. Once you send a message,
-          it expands to show the full chat interface.
+          Ao usar o modo inline sem nenhuma mensagem, o widget é exibido em uma
+          forma compacta — apenas uma barra de entrada parecida com busca. Assim que você envia uma mensagem,
+          ele expande para mostrar a interface completa do chat.
         </p>
 
         <div class="code-block">
           &lt;onyx-chat-widget mode="inline"&gt;&lt;/onyx-chat-widget&gt;
-          &lt;!-- Automatically compact when no messages --&gt;
+          &lt;!-- Automaticamente compacto quando não há mensagens --&gt;
         </div>
 
         <div class="compact-demo">
@@ -228,22 +228,22 @@
         </div>
       </div>
 
-      <!-- Configuration Section -->
+      <!-- Seção de Configuração -->
       <div class="section">
-        <h2>Configuration Options</h2>
+        <h2>Opções de Configuração</h2>
         <p>
-          The widget can be customized via HTML attributes or environment
-          variables (for self-hosted builds). Below are some common
-          configuration examples:
+          O widget pode ser personalizado via atributos HTML ou variáveis de ambiente
+          (para builds auto-hospedados). Abaixo estão alguns exemplos comuns de
+          configuração:
         </p>
 
-        <h3>Basic Setup</h3>
+        <h3>Configuração Básica</h3>
         <div class="code-block">
           &lt;onyx-chat-widget backend-url="https://api.onyx.app"
           api-key="your_api_key_here"&gt; &lt;/onyx-chat-widget&gt;
         </div>
 
-        <h3>Custom Branding</h3>
+        <h3>Identidade Visual Personalizada</h3>
         <div class="code-block">
           &lt;onyx-chat-widget backend-url="https://api.onyx.app"
           api-key="your_api_key_here" agent-id="42" agent-name="Support Bot"
@@ -253,24 +253,24 @@
         </div>
 
         <div class="info-box">
-          <strong>Note:</strong> For cloud deployments, configuration must be
-          provided via HTML attributes. For self-hosted builds, you can bake
-          configuration into the bundle using environment variables.
+          <strong>Nota:</strong> Para implantações na nuvem, a configuração deve ser
+          fornecida via atributos HTML. Para builds auto-hospedados, você pode incorporar a
+          configuração no bundle usando variáveis de ambiente.
         </div>
       </div>
     </div>
 
-    <!-- Launcher widget instance -->
+    <!-- Instância do widget no modo lançador -->
     <onyx-chat-widget
       backend-url="http://localhost:8080"
       api-key="your-api-key-here"
       mode="launcher"
     ></onyx-chat-widget>
 
-    <!-- Load widget source via Vite for local development -->
+    <!-- Carregar o código-fonte do widget via Vite para desenvolvimento local -->
     <script type="module" src="./dist/onyx-widget.js"></script>
 
-    <!-- Load widget source via CDN for production -->
+    <!-- Carregar o código-fonte do widget via CDN para produção -->
     <!-- <script type="module" src="https://cdn.onyx.app/widget/1.0/dist/onyx-widget.js"></script> -->
   </body>
 </html>

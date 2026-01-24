@@ -5,37 +5,38 @@ dotenv.config({ path: ".vscode/.env" });
 
 export default defineConfig({
   globalSetup: require.resolve("./tests/e2e/global-setup"),
-  timeout: 100000, // 100 seconds timeout
+  timeout: 100000, // timeout de 100 segundos
   expect: {
-    timeout: 15000, // 15 seconds timeout for all assertions to reduce flakiness
+    timeout: 15000, // timeout de 15 segundos para todas as asserções para reduzir flakiness
   },
-  retries: process.env.CI ? 2 : 0, // Retry failed tests 2 times in CI, 0 locally
+  retries: process.env.CI ? 2 : 0, // Reexecuta testes falhos 2 vezes no CI, 0 localmente
 
-  // When debugging, comment out the first `workers` line and uncomment the second one.
-  // The second one runs the tests in serial, which helps when using the playwright-debugger to step through each test-step.
+  // Ao debugar, comente a primeira linha de `workers` e descomente a segunda.
+  // A segunda roda os testes em série, o que ajuda ao usar o playwright-debugger
+  // para passar por cada etapa do teste.
   // - @raunakab
-  workers: process.env.CI ? 2 : undefined, // Limit to 2 parallel workers in CI to reduce flakiness
+  workers: process.env.CI ? 2 : undefined, // Limita a 2 workers paralelos no CI para reduzir flakiness
   // workers: 1,
 
   reporter: [
     ["list"],
-    // Warning: uncommenting the html reporter may cause the chromatic-archives
-    // directory to be deleted after the test run, which will break CI.
+    // Aviso: descomentar o reporter html pode fazer com que o diretório
+    // chromatic-archives seja deletado após a execução, o que quebrará o CI.
     // [
-    //   'html',
+    //   "html",
     //   {
-    //     outputFolder: 'test-results', // or whatever directory you want
-    //     open: 'never', // can be 'always' | 'on-failure' | 'never'
+    //     outputFolder: "test-results", // ou qualquer diretório que você queira
+    //     open: "never", // pode ser: 'always' | 'on-failure' | 'never'
     //   },
     // ],
   ],
-  // Only run Playwright tests from tests/e2e directory (ignore Jest tests in src/)
+  // Rodar apenas testes do Playwright no diretório tests/e2e (ignorar testes do Jest em src/)
   testMatch: /.*\/tests\/e2e\/.*\.spec\.ts/,
   outputDir: "test-results",
   use: {
-    // Base URL for the application, can be overridden via BASE_URL environment variable
+    // URL base da aplicação; pode ser sobrescrita via variável de ambiente BASE_URL
     baseURL: process.env.BASE_URL || "http://localhost:3000",
-    // Capture trace on failure
+    // Captura trace em caso de falha
     trace: "retain-on-failure",
   },
   projects: [
@@ -57,8 +58,8 @@ export default defineConfig({
       grepInvert: /@exclusive/,
     },
     {
-      // this suite runs independently and serially + slower
-      // we should be cautious about bloating this suite
+      // esta suite roda de forma independente e em série + mais devagar
+      // devemos ter cuidado para não “inchar” esta suite
       name: "exclusive",
       use: {
         ...devices["Desktop Chrome"],

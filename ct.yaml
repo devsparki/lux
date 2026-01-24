@@ -1,10 +1,10 @@
-# See https://github.com/helm/chart-testing#configuration
+# Veja https://github.com/helm/chart-testing#configuration
 
-# still have to specify this on the command line for list-changed
+# ainda precisa especificar isso na linha de comando para list-changed
 chart-dirs:
   - deployment/helm/charts
 
-# must be kept in sync with Chart.yaml
+# deve ser mantido sincronizado com Chart.yaml
 chart-repos:
   - vespa=https://onyx-dot-app.github.io/vespa-helm-charts
   - opensearch=https://opensearch-project.github.io/helm-charts
@@ -14,11 +14,11 @@ chart-repos:
   - minio=https://charts.min.io/
   - code-interpreter=https://onyx-dot-app.github.io/code-interpreter/
   
-# have seen postgres take 10 min to pull ... so 15 min seems like a good timeout?
+# já vi o postgres demorar 10 minutos para baixar... então 15 minutos parece um bom tempo limite?
 helm-extra-args: --debug --timeout 900s
 
-# nginx appears to not work on kind, likely due to lack of loadbalancer support
-# helm-extra-set-args also only works on the command line, not in this yaml
+# nginx parece não funcionar no kind, provavelmente devido à falta de suporte ao balanceador de carga
+# helm-extra-set-args também só funciona na linha de comando, não neste yaml
 # helm-extra-set-args: --set=nginx.enabled=false
 
 validate-maintainers: false

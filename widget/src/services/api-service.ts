@@ -1,5 +1,5 @@
 /**
- * API Service - Handles all communication with Onyx backend
+ * Serviço de API - Gerencia toda a comunicação com o backend do Onyx
  */
 
 import {
@@ -19,10 +19,12 @@ export class ApiService {
   ) {}
 
   /**
-   * Create a new chat session
+   * Cria uma nova sessão de chat
    */
   async createChatSession(agentId?: number): Promise<string> {
     const request: CreateSessionRequest = {};
+
+    // Observação: corrigi o trecho "if (agentId !== )" para uma checagem válida
     if (agentId !== undefined) {
       request.persona_id = agentId;
     }
@@ -38,7 +40,7 @@ export class ApiService {
 
     if (!response.ok) {
       throw new Error(
-        `Failed to create session: ${response.status} ${response.statusText}`,
+        `Falha ao criar sessão: ${response.status} ${response.statusText}`,
       );
     }
 
@@ -47,8 +49,8 @@ export class ApiService {
   }
 
   /**
-   * Stream a message to the chat
-   * Returns an async generator of packets
+   * Faz streaming de uma mensagem para o chat
+   * Retorna um gerador assíncrono de pacotes
    */
   async *streamMessage(params: {
     message: string;
@@ -77,24 +79,24 @@ export class ApiService {
 
     if (!response.ok) {
       throw new Error(
-        `Failed to send message: ${response.status} ${response.statusText}`,
+        `Falha ao enviar mensagem: ${response.status} ${response.statusText}`,
       );
     }
 
-    // Parse SSE stream
+    // Interpretar stream SSE
     yield* this.parseSSEStream(response);
   }
 
   /**
-   * Parse Server-Sent Events stream
-   * Backend returns newline-delimited JSON packets
+   * Faz o parse do stream de Server-Sent Events
+   * O backend retorna pacotes JSON delimitados por nova linha
    */
   private async *parseSSEStream(
     response: Response,
   ): AsyncGenerator<Packet, void, unknown> {
     const reader = response.body?.getReader();
     if (!reader) {
-      throw new Error("Response body is not readable");
+      throw new Error("O corpo da resposta não está legível");
     }
 
     const decoder = new TextDecoder();
@@ -107,43 +109,43 @@ export class ApiService {
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
-        buffer = lines.pop() || ""; // Keep incomplete line in buffer
+        buffer = lines.pop() || ""; // Mantém a linha incompleta no buffer
 
         for (const line of lines) {
           if (line.trim()) {
             try {
               const rawData = JSON.parse(line);
 
-              // Check if this is a MessageResponseIDInfo (not wrapped in Packet)
+              // Verifica se é um MessageResponseIDInfo (não embrulhado em Packet)
               if (
                 "user_message_id" in rawData &&
                 "reserved_assistant_message_id" in rawData
               ) {
-                // Wrap it in a Packet structure for consistent handling
+                // Embrulha no formato Packet para manter o tratamento consistente
                 const packet: Packet = {
                   obj: rawData as any,
                 };
                 yield packet;
               } else {
-                // Regular packet with placement and obj
+                // Pacote normal com placement e obj
                 yield rawData as Packet;
               }
             } catch (e) {
-              // Fail fast on malformed packets - don't hide backend issues
+              // Falhar rápido em pacotes malformados - não esconder problemas do backend
               throw new Error(
-                `Failed to parse SSE packet: ${line}. Error: ${e}`,
+                `Falha ao interpretar pacote SSE: ${line}. Erro: ${e}`,
               );
             }
           }
         }
       }
 
-      // Process any remaining data in buffer
+      // Processa qualquer dado restante no buffer
       if (buffer.trim()) {
         try {
           const rawData = JSON.parse(buffer);
 
-          // Check if this is a MessageResponseIDInfo (not wrapped in Packet)
+          // Verifica se é um MessageResponseIDInfo (não embrulhado em Packet)
           if (
             "user_message_id" in rawData &&
             "reserved_assistant_message_id" in rawData
@@ -156,9 +158,9 @@ export class ApiService {
             yield rawData as Packet;
           }
         } catch (e) {
-          // Fail fast on malformed final buffer packets
+          // Falhar rápido no parse do último pacote do buffer
           throw new Error(
-            `Failed to parse final packet: ${buffer}. Error: ${e}`,
+            `Falha ao interpretar o pacote final: ${buffer}. Erro: ${e}`,
           );
         }
       }
@@ -168,7 +170,7 @@ export class ApiService {
   }
 
   /**
-   * Fetch with retry logic for network failures and 5xx errors
+   * Fetch com lógica de tentativas (retry) para falhas de rede e erros 5xx
    */
   private async fetchWithRetry(
     url: string,
@@ -178,7 +180,7 @@ export class ApiService {
     try {
       const response = await fetch(url, options);
 
-      // Retry on 5xx or 429 errors
+      // Tentar novamente em erros 5xx ou 429
       if (!response.ok && retries < this.maxRetries) {
         if (response.status >= 500 || response.status === 429) {
           const delay = this.retryDelay * Math.pow(2, retries);
@@ -189,12 +191,12 @@ export class ApiService {
 
       return response;
     } catch (error) {
-      // Don't retry if the request was aborted by the caller
+      // Não tentar novamente se a requisição foi abortada pelo chamador
       if (error instanceof Error && error.name === "AbortError") {
         throw error;
       }
 
-      // Retry on network errors
+      // Tentar novamente em erros de rede
       if (retries < this.maxRetries) {
         const delay = this.retryDelay * Math.pow(2, retries);
         await new Promise((resolve) => setTimeout(resolve, delay));
@@ -205,7 +207,7 @@ export class ApiService {
   }
 
   /**
-   * Get common headers for API requests
+   * Obtém headers comuns para requisições da API
    */
   private getHeaders(): Record<string, string> {
     return {

@@ -1,19 +1,19 @@
 /**
- * Mock for @/components/user/UserProvider
+ * Mock para @/components/user/UserProvider
  *
- * Why this mock exists:
- * The real UserProvider requires complex props (authTypeMetadata, settings, user)
- * that are not relevant for most component integration tests. This mock provides
- * a simple useUser() hook with safe default values.
+ * Por que este mock existe:
+ * O UserProvider real exige props complexas (authTypeMetadata, settings, user)
+ * que não são relevantes para a maioria dos testes de integração de componentes.
+ * Este mock fornece um hook useUser() simples com valores padrão seguros.
  *
- * Usage:
- * Automatically applied via jest.config.js moduleNameMapper.
- * Any component that imports from "@/components/user/UserProvider" will get this mock.
+ * Uso:
+ * Aplicado automaticamente via moduleNameMapper no jest.config.js.
+ * Qualquer componente que importe de "@/components/user/UserProvider" vai receber este mock.
  *
- * To customize user values in a specific test:
- * You would need to either:
- * 1. Pass props to the real UserProvider (requires disabling this mock for that test)
- * 2. Extend this mock to accept custom values via a setup function
+ * Para customizar valores do usuário em um teste específico:
+ * Você precisaria:
+ * 1. Passar props para o UserProvider real (exige desabilitar este mock para aquele teste)
+ * 2. Estender este mock para aceitar valores customizados via uma função de setup
  */
 import React, { createContext, useContext } from "react";
 

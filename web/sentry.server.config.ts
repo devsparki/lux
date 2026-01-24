@@ -1,5 +1,5 @@
-// This file configures the initialization of Sentry on the server.
-// The config you add here will be used whenever the server handles a request.
+// Este arquivo configura a inicialização do Sentry no servidor.
+// A configuração adicionada aqui será usada sempre que o servidor processar uma solicitação.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
@@ -8,10 +8,10 @@ if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
-    // Setting this option to true will print useful information to the console while you're setting up Sentry.
+    // Definir esta opção como verdadeira imprimirá informações úteis no console enquanto você configura o Sentry.
     debug: false,
 
-    // Disable performance monitoring and only capture errors
+    // Desative o monitoramento de desempenho e capture apenas erros
     tracesSampleRate: 0,
     profilesSampleRate: 0,
   });

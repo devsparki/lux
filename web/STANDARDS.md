@@ -1,50 +1,51 @@
-# Web Standards
+```markdown
+# Padrões Web
 
-This document outlines the coding standards and best practices for the `web` directory Next.js project.
+Este documento descreve os padrões de código e as boas práticas para o projeto Next.js no diretório `web`.
 
-## 1. Import Standards
+## 1. Padrões de Importação
 
-**Always use absolute imports with the `@` prefix.**
+**Sempre use imports absolutos com o prefixo `@`.**
 
-**Reason:** Moving files around becomes easier since you don't also have to update those import statements. This makes modifications to the codebase much nicer.
+**Motivo:** Fica mais fácil mover arquivos, já que você não precisa atualizar esses imports. Isso torna modificações no codebase bem mais agradáveis.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Text } from "@/refresh-components/texts/Text";
 
-// ❌ Bad
+// ❌ Ruim
 import { Button } from "../../../components/ui/button";
 import { useAuth } from "./hooks/useAuth";
 ```
 
-## 2. React Component Functions
+## 2. Funções de Componentes React
 
-**Prefer regular functions over arrow functions for React components.**
+**Prefira funções normais em vez de arrow functions para componentes React.**
 
-**Reason:** Functions just become easier to read.
+**Motivo:** Funções ficam mais fáceis de ler.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 function UserProfile({ userId }: UserProfileProps) {
   return <div>User Profile</div>
 }
 
-// ❌ Bad
+// ❌ Ruim
 const UserProfile = ({ userId }: UserProfileProps) => {
   return <div>User Profile</div>
 }
 ```
 
-## 3. Props Interface Extraction
+## 3. Extração de Interface de Props
 
-**Extract prop types into their own interface definitions.**
+**Extraia os tipos de props para suas próprias interfaces.**
 
-**Reason:** Functions just become easier to read.
+**Motivo:** Funções ficam mais fáceis de ler.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 interface UserCardProps {
   user: User
   showActions?: boolean
@@ -55,7 +56,7 @@ function UserCard({ user, showActions = false, onEdit }: UserCardProps) {
   return <div>User Card</div>
 }
 
-// ❌ Bad
+// ❌ Ruim
 function UserCard({
   user,
   showActions = false,
@@ -69,63 +70,63 @@ function UserCard({
 }
 ```
 
-## 4. Spacing Guidelines
+## 4. Diretrizes de Espaçamento
 
-**Prefer padding over margins for spacing.**
+**Prefira padding em vez de margins para espaçamento.**
 
-**Reason:** We want to consolidate usage to paddings instead of margins.
+**Motivo:** Queremos consolidar o uso em paddings em vez de margins.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 <div className="p-4 space-y-2">
   <div className="p-2">Content</div>
 </div>
 
-// ❌ Bad
+// ❌ Ruim
 <div className="m-4 space-y-2">
   <div className="m-2">Content</div>
 </div>
 ```
 
-## 5. Tailwind Dark Mode
+## 5. Dark Mode no Tailwind
 
-**Strictly forbid using the `dark:` modifier in Tailwind classes, except for logo icon handling.**
+**É estritamente proibido usar o modificador `dark:` nas classes Tailwind, exceto para tratamento de ícones de logo.**
 
-**Reason:** The `colors.css` file already, VERY CAREFULLY, defines what the exact opposite colour of each light-mode colour is. Overriding this behaviour is VERY bad and will lead to horrible UI breakages.
+**Motivo:** O arquivo `colors.css` já define, COM MUITO CUIDADO, qual é a cor oposta exata de cada cor do modo claro. Sobrescrever esse comportamento é MUITO ruim e levará a quebras horríveis de UI.
 
-**Exception:** The `createLogoIcon` helper in `web/src/components/icons/icons.tsx` uses `dark:` modifiers (`dark:invert`, `dark:hidden`, `dark:block`) to handle third-party logo icons that cannot automatically adapt through `colors.css`. This is the ONLY acceptable use of dark mode modifiers.
+**Exceção:** O helper `createLogoIcon` em `web/src/components/icons/icons.tsx` usa modificadores `dark:` (`dark:invert`, `dark:hidden`, `dark:block`) para lidar com ícones de logo de terceiros que não podem se adaptar automaticamente via `colors.css`. Este é o ÚNICO uso aceitável de modificadores de dark mode.
 
 ```typescript
-// ✅ Good - Standard components use `tailwind-themes/tailwind.config.js` / `src/app/css/colors.css`
+// ✅ Bom - Componentes padrão usam `tailwind-themes/tailwind.config.js` / `src/app/css/colors.css`
 <div className="bg-background-neutral-03 text-text-02">
   Content
 </div>
 
-// ✅ Good - Logo icons with dark mode handling via createLogoIcon
+// ✅ Bom - Ícones de logo com tratamento de dark mode via createLogoIcon
 export const GithubIcon = createLogoIcon(githubLightIcon, {
-  monochromatic: true,  // Will apply dark:invert internally
+  monochromatic: true,  // Vai aplicar dark:invert internamente
 });
 
 export const GitbookIcon = createLogoIcon(gitbookLightIcon, {
-  darkSrc: gitbookDarkIcon,  // Will use dark:hidden/dark:block internally
+  darkSrc: gitbookDarkIcon,  // Vai usar dark:hidden/dark:block internamente
 });
 
-// ❌ Bad - Manual dark mode overrides
+// ❌ Ruim - Sobrescritas manuais de dark mode
 <div className="bg-white dark:bg-black text-black dark:text-white">
   Content
 </div>
 ```
 
-## 6. Class Name Utilities
+## 6. Utilitários de Nome de Classe
 
-**Use the `cn` utility instead of raw string formatting for classNames.**
+**Use o utilitário `cn` em vez de formatação de string crua para `className`.**
 
-**Reason:** `cn`s are easier to read. They also allow for more complex types (i.e., string-arrays) to get formatted properly (it flattens each element in that string array down). As a result, it can allow things such as conditionals (i.e., `myCondition && "some-tailwind-class"`, which evaluates to `false` when `myCondition` is `false`) to get filtered out.
+**Motivo:** `cn`s são mais fáceis de ler. Também permitem tipos mais complexos (ex.: arrays de strings) serem formatados corretamente (ele “achata” cada elemento do array). Como resultado, permite condicionais (ex.: `myCondition && "some-tailwind-class"`, que vira `false` quando `myCondition` é `false`) serem filtradas.
 
 ```typescript
 import { cn } from '@/lib/utils'
 
-// ✅ Good
+// ✅ Bom
 <div className={cn(
   'base-class',
   isActive && 'active-class',
@@ -134,65 +135,65 @@ import { cn } from '@/lib/utils'
   Content
 </div>
 
-// ❌ Bad
+// ❌ Ruim
 <div className={`base-class ${isActive ? 'active-class' : ''} ${className}`}>
   Content
 </div>
 ```
 
-## 7. Custom Hooks Organization
+## 7. Organização de Hooks Customizados
 
-**Follow a "hook-per-file" layout. Each hook should live in its own file within `web/src/hooks`.**
+**Siga o layout “um hook por arquivo”. Cada hook deve ficar em seu próprio arquivo dentro de `web/src/hooks`.**
 
-**Reason:** This is just a layout preference. Keeps code clean.
+**Motivo:** É uma preferência de organização. Mantém o código limpo.
 
 ```typescript
 // web/src/hooks/useUserData.ts
 export function useUserData(userId: string) {
-  // hook implementation
+  // implementação do hook
 }
 
 // web/src/hooks/useLocalStorage.ts
 export function useLocalStorage<T>(key: string, initialValue: T) {
-  // hook implementation
+  // implementação do hook
 }
 ```
 
-## 8. Icon Usage
+## 8. Uso de Ícones
 
-**ONLY use icons from the `web/src/icons` directory. Do NOT use icons from `react-icons`, `lucide`, or other external libraries.**
+**Use APENAS ícones do diretório `web/src/icons`. NÃO use ícones de `react-icons`, `lucide`, ou outras bibliotecas externas.**
 
-**Reason:** We have a very carefully curated selection of icons that match our Onyx guidelines. We do NOT want to muddy those up with different aesthetic stylings.
+**Motivo:** Temos uma seleção de ícones cuidadosamente curada que segue as diretrizes do Onyx. Não queremos misturar estilos estéticos diferentes.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import SvgX from "@/icons/x";
 import SvgMoreHorizontal from "@/icons/more-horizontal";
 
-// ❌ Bad
+// ❌ Ruim
 import { User } from "lucide-react";
 import { FiSearch } from "react-icons/fi";
 ```
 
-**Missing Icons**: If an icon is needed but doesn't exist in the `web/src/icons` directory, import it from Figma using the Figma MCP tool and add it to the icons directory.
-If you need help with this step, reach out to `raunak@onyx.app`.
+**Ícones faltando**: Se um ícone for necessário e não existir em `web/src/icons`, importe-o do Figma usando a ferramenta Figma MCP e adicione-o ao diretório de ícones.
+Se precisar de ajuda nesse passo, fale com `raunak@onyx.app`.
 
-## 9. Text Rendering
+## 9. Renderização de Texto
 
-**Prefer using the `refresh-components/texts/Text` component for all text rendering. Avoid "naked" text nodes.**
+**Prefira usar o componente `refresh-components/texts/Text` para toda renderização de texto. Evite nós de texto “soltos”.**
 
-**Reason:** The `Text` component is fully compliant with the stylings provided in Figma. It provides easy utilities to specify the text-colour and font-size in the form of flags. Super duper easy.
+**Motivo:** O componente `Text` é totalmente compatível com os estilos do Figma. Ele oferece utilitários fáceis para especificar cor e tamanho da fonte via flags.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import { Text } from '@/refresh-components/texts/Text'
 
 function UserCard({ name }: { name: string }) {
   return (
     <Text
-      {/* The `text03` flag makes the text it renders to be coloured the 3rd-scale grey */}
+      {/* A flag `text03` faz o texto ser renderizado com o cinza da escala 3 */}
       text03
-      {/* The `mainAction` flag makes the text it renders to be "main-action" font + line-height + weightage, as described in the Figma */}
+      {/* A flag `mainAction` faz o texto usar fonte + line-height + peso de "main-action", conforme o Figma */}
       mainAction
     >
       {name}
@@ -200,7 +201,7 @@ function UserCard({ name }: { name: string }) {
   )
 }
 
-// ❌ Bad
+// ❌ Ruim
 function UserCard({ name }: { name: string }) {
   return (
     <div>
@@ -211,14 +212,14 @@ function UserCard({ name }: { name: string }) {
 }
 ```
 
-## 10. Component Usage
+## 10. Uso de Componentes
 
-**Heavily avoid raw HTML input components. Always use components from the `web/src/refresh-components` or `web/lib/opal/src` directory.**
+**Evite fortemente componentes HTML de input “crus”. Sempre use componentes de `web/src/refresh-components` ou `web/lib/opal/src`.**
 
-**Reason:** We've put in a lot of effort to unify the components that are rendered in the Onyx app. Using raw components breaks the entire UI of the application, and leaves it in a muddier state than before.
+**Motivo:** Dedicamos muito esforço para unificar os componentes renderizados no app Onyx. Usar componentes crus quebra a UI do app e deixa o sistema mais confuso.
 
 ```typescript
-// ✅ Good
+// ✅ Bom
 import Button from '@/refresh-components/buttons/Button'
 import InputTypeIn from '@/refresh-components/inputs/InputTypeIn'
 import SvgPlusCircle from '@/icons/plus-circle'
@@ -232,7 +233,7 @@ function ContactForm() {
   )
 }
 
-// ❌ Bad
+// ❌ Ruim
 function ContactForm() {
   return (
     <form>
@@ -244,29 +245,29 @@ function ContactForm() {
 }
 ```
 
-## 11. Colors
+## 11. Cores
 
-**Always use custom overrides for colors and borders rather than built in Tailwind CSS colors. These overrides live in `web/tailwind-themes/tailwind.config.js`.**
+**Sempre use sobrescritas customizadas para cores e bordas, em vez das cores padrão do Tailwind CSS. Essas sobrescritas ficam em `web/tailwind-themes/tailwind.config.js`.**
 
-**Reason:** Our custom color system uses CSS variables that automatically handle dark mode and maintain design consistency across the app. Standard Tailwind colors bypass this system.
+**Motivo:** Nosso sistema de cores usa variáveis CSS que lidam automaticamente com dark mode e mantêm consistência de design. Cores padrão do Tailwind ignoram esse sistema.
 
-**Available color categories:**
-- **Text:** `text-01` through `text-05`, `text-inverted-XX`
-- **Backgrounds:** `background-neutral-XX`, `background-tint-XX` (and inverted variants)
-- **Borders:** `border-01` through `border-05`, `border-inverted-XX`
-- **Actions:** `action-link-XX`, `action-danger-XX`
+**Categorias de cores disponíveis:**
+- **Texto:** `text-01` até `text-05`, `text-inverted-XX`
+- **Fundos:** `background-neutral-XX`, `background-tint-XX` (e variantes invertidas)
+- **Bordas:** `border-01` até `border-05`, `border-inverted-XX`
+- **Ações:** `action-link-XX`, `action-danger-XX`
 - **Status:** `status-info-XX`, `status-success-XX`, `status-warning-XX`, `status-error-XX`
-- **Theme:** `theme-primary-XX`, `theme-red-XX`, `theme-blue-XX`, etc.
+- **Tema:** `theme-primary-XX`, `theme-red-XX`, `theme-blue-XX`, etc.
 
 ```typescript
-// ✅ Good - Use custom Onyx color classes
+// ✅ Bom - Use classes de cor customizadas do Onyx
 <div className="bg-background-neutral-01 border border-border-02" />
 <div className="bg-background-tint-02 border border-border-01" />
 <div className="bg-status-success-01" />
 <div className="bg-action-link-01" />
 <div className="bg-theme-primary-05" />
 
-// ❌ Bad - Do NOT use standard Tailwind colors
+// ❌ Ruim - NÃO use cores padrão do Tailwind
 <div className="bg-gray-100 border border-gray-300 text-gray-600" />
 <div className="bg-white border border-slate-200" />
 <div className="bg-green-100 text-green-700" />
@@ -274,8 +275,9 @@ function ContactForm() {
 <div className="bg-indigo-500" />
 ```
 
-## 12. Data Fetching
+## 12. Busca de Dados
 
-**Prefer using `useSWR` for data fetching. Data should generally be fetched on the client side. Components that need data should display a loader / placeholder while waiting for that data. Prefer loading data within the component that needs it rather than at the top level and passing it down.**
+**Prefira usar `useSWR` para busca de dados. Em geral, dados devem ser buscados no client side. Componentes que precisam de dados devem exibir um loader/placeholder enquanto esperam. Prefira carregar dados dentro do componente que precisa deles, em vez de carregar no nível superior e passar por props.**
 
-**Reason:** Client side fetching allows us to load the skeleton of the page without waiting for data to load, leading to a snappier UX. Loading data where needed reduces dependencies between a component and its parent component(s).
+**Motivo:** Busca no client side permite renderizar a “estrutura” da página sem esperar o carregamento dos dados, trazendo uma UX mais ágil. Carregar onde é necessário reduz dependências entre um componente e seus componentes pai.
+```

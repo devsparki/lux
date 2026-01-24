@@ -25,9 +25,9 @@ async function verifyAdminPageNavigation(
     );
   } catch (error) {
     console.error(
-      `Failed to find admin-page title with text "${pageTitle}" for path "${path}"`
+      `Falha ao encontrar o título da página admin (admin-page-title) com o texto "${pageTitle}" para o caminho "${path}"`
     );
-    // NOTE: This is a temporary measure for debugging the issue
+    // NOTA: Esta é uma medida temporária para depuração do problema
     console.error(await page.content());
     throw error;
   }

@@ -1,4 +1,4 @@
-// Always require withSentryConfig
+// Sempre exigir withSentryConfig
 const { withSentryConfig } = require("@sentry/nextjs");
 
 const cspHeader = `
@@ -22,7 +22,7 @@ const nextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   images: {
-    // Used to fetch favicons
+    // Usado para buscar favicons
     remotePatterns: [
       {
         protocol: "https",
@@ -31,7 +31,7 @@ const nextConfig = {
         pathname: "/s2/favicons/**",
       },
     ],
-    unoptimized: true, // Disable image optimization to avoid requiring Sharp
+    unoptimized: true, // Desabilita a otimização de imagens para evitar depender do Sharp
   },
   async headers() {
     const isDev = process.env.NODE_ENV === "development";
@@ -63,14 +63,14 @@ const nextConfig = {
         ],
       },
       {
-        // Cache static assets (images, icons, fonts, etc.) to prevent refetching and re-renders
+        // Faz cache de assets estáticos (imagens, ícones, fontes, etc.) para evitar novo download e re-renders
         source: "/_next/static/:path*",
         headers: [
           {
             key: "Cache-Control",
             value: isDev
-              ? "no-cache, must-revalidate" // Dev: always check if fresh
-              : "public, max-age=2592000, immutable", // Prod: cache for 30 days
+              ? "no-cache, must-revalidate" // Dev: sempre verifica se está atualizado
+              : "public, max-age=2592000, immutable", // Prod: cache por 30 dias
           },
         ],
       },
@@ -79,13 +79,13 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/docs/:path*", // catch /api/docs and /api/docs/...
+        source: "/api/docs/:path*", // captura /api/docs e /api/docs/...
         destination: `${
           process.env.INTERNAL_URL || "http://localhost:8080"
         }/docs/:path*`,
       },
       {
-        source: "/api/docs", // if you also need the exact /api/docs
+        source: "/api/docs", // se você também precisa do /api/docs exato
         destination: `${
           process.env.INTERNAL_URL || "http://localhost:8080"
         }/docs`,
@@ -100,22 +100,22 @@ const nextConfig = {
   },
 };
 
-// Sentry configuration for error monitoring:
-// - Without SENTRY_AUTH_TOKEN and NEXT_PUBLIC_SENTRY_DSN: Sentry is completely disabled
-// - With both configured: Capture errors and limited performance data
+// Configuração do Sentry para monitoramento de erros:
+// - Sem SENTRY_AUTH_TOKEN e NEXT_PUBLIC_SENTRY_DSN: Sentry fica completamente desativado
+// - Com ambos configurados: captura erros e dados limitados de performance
 
-// Determine if Sentry should be enabled
+// Determina se o Sentry deve ser habilitado
 const sentryEnabled = Boolean(
   process.env.SENTRY_AUTH_TOKEN && process.env.NEXT_PUBLIC_SENTRY_DSN
 );
 
-// Sentry webpack plugin options
+// Opções do plugin Webpack do Sentry
 const sentryWebpackPluginOptions = {
   org: process.env.SENTRY_ORG || "onyx-vl",
   project: process.env.SENTRY_PROJECT || "onyx-web",
   authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: !sentryEnabled, // Silence output when Sentry is disabled
-  dryRun: !sentryEnabled, // Don't upload source maps when Sentry is disabled
+  silent: !sentryEnabled, // Silencia a saída quando o Sentry está desativado
+  dryRun: !sentryEnabled, // Não faz upload dos source maps quando o Sentry está desativado
   ...(sentryEnabled && {
     sourceMaps: {
       include: ["./.next"],
@@ -128,5 +128,5 @@ const sentryWebpackPluginOptions = {
   }),
 };
 
-// Export the module with conditional Sentry configuration
+// Exporta o módulo com configuração condicional do Sentry
 module.exports = withSentryConfig(nextConfig, sentryWebpackPluginOptions);

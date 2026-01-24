@@ -1,5 +1,5 @@
 /**
- * Stream Parser - Processes SSE packets and updates state
+ * Analisador de Stream - Processa pacotes SSE e atualiza o estado
  */
 
 import { Packet, Message } from "@/types/api-types";
@@ -17,8 +17,8 @@ export interface MessageIDs {
 }
 
 /**
- * Process a single packet from the SSE stream
- * Returns the current message being built and any state updates
+ * Processa um único pacote do stream SSE
+ * Retorna a mensagem atual que está sendo construída e quaisquer atualizações de estado
  */
 export function processPacket(
   packet: Packet,
@@ -29,14 +29,14 @@ export function processPacket(
   status?: string;
   messageIds?: MessageIDs;
 } {
-  // Safety check - throw on malformed packets to fail fast
+  // Verificação de segurança - lançar erro em pacotes malformados para falhar rápido
   if (!packet || !packet.obj) {
-    throw new Error("Received malformed packet: packet.obj is missing");
+    throw new Error("Pacote malformado recebido: packet.obj está ausente");
   }
 
   const obj = packet.obj;
 
-  // Handle MessageResponseIDInfo (doesn't have a type field)
+  // Lidar com MessageResponseIDInfo (não tem o campo type)
   if ("reserved_assistant_message_id" in obj && "user_message_id" in obj) {
     return {
       message: currentMessage,
@@ -47,14 +47,14 @@ export function processPacket(
     };
   }
 
-  // Type guard - ensure obj has a type field
+  // Type guard - garantir que obj tenha o campo type
   if (!("type" in obj)) {
-    throw new Error("Packet missing type field");
+    throw new Error("Pacote sem o campo type");
   }
 
   switch (obj.type) {
     case "message_start":
-      // Start of a new assistant response
+      // Início de uma nova resposta do assistente
       return {
         message: {
           id: `msg-${Date.now()}`,
@@ -63,24 +63,24 @@ export function processPacket(
           timestamp: Date.now(),
           isStreaming: true,
         },
-        status: "", // Clear status when response starts
+        status: "", // Limpar status quando a resposta começa
       };
 
     case "message_delta":
-      // Append to current message
+      // Acrescentar à mensagem atual
       if (currentMessage && currentMessage.role === "assistant") {
         return {
           message: {
             ...currentMessage,
             content: currentMessage.content + (obj.content || ""),
           },
-          // No status update - let the message speak for itself
+          // Sem atualização de status - deixar a mensagem falar por si
         };
       }
       return { message: currentMessage };
 
     case "citation_info":
-      // Handle citations
+      // Lidar com citações
       if (currentMessage) {
         return {
           message: currentMessage,
@@ -90,109 +90,109 @@ export function processPacket(
       return { message: currentMessage };
 
     case "search_tool_start":
-      // Tool is starting - check if it's internet search
+      // A ferramenta está iniciando - verificar se é busca na internet
       return {
         message: currentMessage,
         status: obj.is_internet_search
-          ? "Searching the web..."
-          : "Searching internally...",
+          ? "Pesquisando na web..."
+          : "Pesquisando internamente...",
       };
 
     case "search_tool_queries_delta":
-      // Queries being generated
+      // Consultas sendo geradas
       return {
         message: currentMessage,
-        status: "Generating search queries...",
+        status: "Gerando consultas de busca...",
       };
 
     case "search_tool_documents_delta":
-      // Search results coming in
+      // Resultados de busca chegando
       return {
         message: currentMessage,
-        status: "Reading documents...",
+        status: "Lendo documentos...",
       };
 
     case "open_url_start":
       return {
         message: currentMessage,
-        status: "Opening URLs...",
+        status: "Abrindo URLs...",
       };
 
     case "open_url_urls":
       return {
         message: currentMessage,
-        status: "Fetching web pages...",
+        status: "Buscando páginas da web...",
       };
 
     case "open_url_documents":
       return {
         message: currentMessage,
-        status: "Processing web content...",
+        status: "Processando conteúdo da web...",
       };
 
     case "image_generation_start":
       return {
         message: currentMessage,
-        status: "Generating image...",
+        status: "Gerando imagem...",
       };
 
     case "image_generation_heartbeat":
       return {
         message: currentMessage,
-        status: "Generating image...",
+        status: "Gerando imagem...",
       };
 
     case "python_tool_start":
       return {
         message: currentMessage,
-        status: "Running Python code...",
+        status: "Executando código Python...",
       };
 
     case "python_tool_delta":
       return {
         message: currentMessage,
-        status: "Running Python code...",
+        status: "Executando código Python...",
       };
 
     case "custom_tool_start":
       return {
         message: currentMessage,
-        status: "Running custom tool...",
+        status: "Executando ferramenta personalizada...",
       };
 
     case "reasoning_start":
       return {
         message: currentMessage,
-        status: "Thinking...",
+        status: "Pensando...",
       };
 
     case "reasoning_delta":
       return {
         message: currentMessage,
-        status: "Thinking...",
+        status: "Pensando...",
       };
 
     case "deep_research_plan_start":
       return {
         message: currentMessage,
-        status: "Planning research...",
+        status: "Planejando pesquisa...",
       };
 
     case "research_agent_start":
       return {
         message: currentMessage,
-        status: "Researching...",
+        status: "Pesquisando...",
       };
 
     case "intermediate_report_start":
       return {
         message: currentMessage,
-        status: "Generating report...",
+        status: "Gerando relatório...",
       };
 
     case "stop":
     case "overall_stop":
-      // End of stream - mark message as complete
+      // Fim do stream - marcar mensagem como concluída
       if (currentMessage) {
         return {
           message: {
@@ -204,17 +204,17 @@ export function processPacket(
       return { message: currentMessage };
 
     case "error":
-      // Error occurred during streaming - throw to fail fast
-      throw new Error(`Stream error: ${obj.exception}`);
+      // Ocorreu um erro durante o streaming - lançar erro para falhar rápido
+      throw new Error(`Erro no stream: ${obj.exception}`);
 
     default:
-      // Unknown packet type
+      // Tipo de pacote desconhecido
       return { message: currentMessage };
   }
 }
 
 /**
- * Convert API Message type to widget ChatMessage
+ * Converte o tipo Message da API para ChatMessage do widget
  */
 export function convertMessage(msg: Message): ChatMessage {
   return {
@@ -227,14 +227,14 @@ export function convertMessage(msg: Message): ChatMessage {
 }
 
 /**
- * Check if a packet is the final packet in a stream
+ * Verifica se um pacote é o pacote final de um stream
  */
 export function isStreamComplete(packet: Packet): boolean {
   return "type" in packet.obj && packet.obj.type === "overall_stop";
 }
 
 /**
- * Check if a packet is an error
+ * Verifica se um pacote é um erro
  */
 export function isStreamError(packet: Packet): boolean {
   return "type" in packet.obj && packet.obj.type === "error";

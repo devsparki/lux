@@ -1,6 +1,6 @@
-// This file configures the initialization of Sentry for edge features (middleware, edge routes, and so on).
-// The config you add here will be used whenever one of the edge features is loaded.
-// Note that this config is unrelated to the Vercel Edge Runtime and is also required when running locally.
+// Este arquivo configura a inicialização do Sentry para recursos de borda (middleware, rotas de borda etc.).
+// A configuração adicionada aqui será usada sempre que um dos recursos de borda for carregado.
+// Observe que esta configuração não está relacionada ao Vercel Edge Runtime e também é necessária ao executar localmente.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
@@ -8,7 +8,7 @@ import * as Sentry from "@sentry/nextjs";
 if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    // Only capture unhandled exceptions
+    // Capturar apenas exceções não tratadas
     tracesSampleRate: 0,
     debug: false,
   });

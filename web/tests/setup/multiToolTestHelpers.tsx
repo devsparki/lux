@@ -1,6 +1,6 @@
 /**
- * Test helpers for MultiToolRenderer component testing
- * Provides factory functions to create test data with sensible defaults
+ * Helpers de teste para testar o componente MultiToolRenderer
+ * Fornece funções factory para criar dados de teste com padrões sensatos
  */
 
 import { render } from "@tests/setup/test-utils";
@@ -8,7 +8,7 @@ import { PacketType, Packet } from "@/app/chat/services/streamingModels";
 import MultiToolRenderer from "@/app/chat/message/messageComponents/MultiToolRenderer";
 
 /**
- * Create a tool packet with sensible defaults
+ * Cria um packet de tool com padrões sensatos
  */
 export const createToolPacket = (
   turn_index: number,
@@ -33,11 +33,11 @@ export const createToolPacket = (
 };
 
 /**
- * Create a packet group representing a single internal search tool
- * with both queries and at least one result document.
+ * Cria um grupo de packets representando uma única ferramenta interna de busca
+ * com queries e pelo menos um documento de resultado.
  *
- * This is used to exercise the two-step internal search rendering
- * in MultiToolRenderer and SearchToolRenderer.
+ * Isso é usado para exercitar a renderização em duas etapas da busca interna
+ * no MultiToolRenderer e no SearchToolRenderer.
  */
 export const createInternalSearchToolGroup = (
   turn_index: number = 0,
@@ -86,7 +86,7 @@ export const createInternalSearchToolGroup = (
 };
 
 /**
- * Create an array of tool groups
+ * Cria um array de grupos de tools
  */
 export const createToolGroups = (count: number) =>
   Array.from({ length: count }, (_, i) => ({
@@ -96,7 +96,7 @@ export const createToolGroups = (count: number) =>
   }));
 
 /**
- * Create parallel tool groups (multiple tools with the same turn_index but different tab_index)
+ * Cria grupos de tools em paralelo (múltiplas tools com o mesmo turn_index, mas tab_index diferente)
  */
 export const createParallelToolGroups = (
   turn_index: number,
@@ -151,13 +151,13 @@ export const createParallelToolGroups = (
   });
 
 /**
- * Create minimal mock chatState
+ * Cria um mock mínimo de chatState
  */
 export const createMockChatState = (overrides = {}) => ({
   assistant: {
     id: 1,
     name: "Test Assistant",
-    description: "Test assistant for testing",
+    description: "Assistente de teste para testes",
     tools: [],
     starter_messages: null,
     document_sets: [],
@@ -168,13 +168,13 @@ export const createMockChatState = (overrides = {}) => ({
     builtin_persona: false,
     owner: null,
   },
-  handleFeedbackChange: jest.fn().mockResolvedValue(undefined),
+  handleFeedbackChange: jest.fn().mockResolvedValue(),
   ...overrides,
 });
 
 /**
- * Render MultiToolRenderer with sensible defaults
- * Makes tests extremely concise and readable
+ * Renderiza o MultiToolRenderer com padrões sensatos
+ * Deixa os testes extremamente concisos e legíveis
  */
 export const renderMultiToolRenderer = (
   config: {

@@ -1,11 +1,11 @@
 /**
- * Session storage utilities
+ * Utilitários de armazenamento de sessão
  */
 
 import { ChatMessage } from "@/types/widget-types";
 
 const SESSION_KEY = "onyx-widget-session";
-const SESSION_TTL = 24 * 60 * 60 * 1000; // 24 hours
+const SESSION_TTL = 24 * 60 * 60 * 1000; // 24 horas
 
 export interface StoredSession {
   sessionId: string;
@@ -14,7 +14,7 @@ export interface StoredSession {
 }
 
 /**
- * Save session to sessionStorage
+ * Salvar sessão no sessionStorage
  */
 export function saveSession(sessionId: string, messages: ChatMessage[]): void {
   try {
@@ -25,13 +25,13 @@ export function saveSession(sessionId: string, messages: ChatMessage[]): void {
     };
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch (e) {
-    console.warn("Failed to save session:", e);
+    console.warn("Falha ao salvar sessão:", e);
   }
 }
 
 /**
- * Load session from sessionStorage
- * Returns null if session doesn't exist or has expired
+ * Carregar sessão do sessionStorage
+ * Retorna null se a sessão não existir ou tiver expirado
  */
 export function loadSession(): StoredSession | null {
   try {
@@ -40,7 +40,7 @@ export function loadSession(): StoredSession | null {
 
     const session: StoredSession = JSON.parse(data);
 
-    // Check if session has expired
+    // Verificar se a sessão expirou
     if (Date.now() - session.timestamp > SESSION_TTL) {
       clearSession();
       return null;
@@ -48,24 +48,24 @@ export function loadSession(): StoredSession | null {
 
     return session;
   } catch (e) {
-    console.warn("Failed to load session:", e);
+    console.warn("Falha ao carregar sessão:", e);
     return null;
   }
 }
 
 /**
- * Clear session from sessionStorage
+ * Limpar sessão do sessionStorage
  */
 export function clearSession(): void {
   try {
     sessionStorage.removeItem(SESSION_KEY);
   } catch (e) {
-    console.warn("Failed to clear session:", e);
+    console.warn("Falha ao limpar sessão:", e);
   }
 }
 
 /**
- * Check if a session exists
+ * Verificar se existe uma sessão
  */
 export function hasSession(): boolean {
   try {
@@ -74,7 +74,7 @@ export function hasSession(): boolean {
 
     const session: StoredSession = JSON.parse(data);
 
-    // Check if session has expired
+    // Verificar se a sessão expirou
     if (Date.now() - session.timestamp > SESSION_TTL) {
       clearSession();
       return false;

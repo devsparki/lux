@@ -1,2 +1,2 @@
-// Mock for CSS imports
+// Simulação para importações de CSS
 module.exports = {};
